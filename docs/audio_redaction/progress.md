@@ -14,6 +14,7 @@ No status is based on reading the code alone.
 | A1 Audio ingestion | PASS | `tests/test_audio_ingest.py`: 8 passed. `tests/test_audio_redaction.py`: 22 passed on the regenerated recordings |
 | A2 Transcription | PASS | `tests/test_audio_transcription.py`: 8 passed, 7 with a mocked backend and 1 real `small.en` CPU run on `record_701.wav` |
 | A3 Colab integration | PASS (CPU) / BLOCKED (GPU) | Every notebook cell was executed locally on CPU (`evidence/notebook_local_cpu_run.txt`): transcription, artifacts, resume after restart, and import back. `tests/test_audio_pipeline.py`: 8 passed. `tests/test_audio_notebook.py`: 3 passed. **A Colab GPU run needs the user**; see below |
+| A4 Spoken PII and alignment | PASS | `tests/test_audio_spoken.py`: 24 passed. Full suite: 387 passed, 0 failed |
 
 ## A1: Audio ingestion
 
@@ -97,3 +98,53 @@ No status is based on reading the code alone.
 - **WhisperX was not installed.** It would add PyTorch and wav2vec2 alignment models, which are
   large. A7 measures faster-whisper's boundary error against exact ground truth to decide whether
   WhisperX is needed.
+
+## A4: Spoken PII and timestamp alignment
+
+- **Detection reuses the existing detector.** `app/audio/spoken.py` adds one deterministic rule for
+  machine transcripts, which write numbers inconsistently (`609-555-0173`, `609-5550173`,
+  `six oh nine five five five ...`).
+  - Runs of 10 digits (or 11 starting with 1) become `PHONE_NUMBER` with rule score 0.6.
+  - Runs of exactly 7 digits get rule score 0.45. That is below the policy minimum, so a human must
+    confirm them.
+  - Spans already found by Presidio are left alone. Scores are fixed rule scores, not probabilities.
+  - It is wired into the Record Analysis Agent in A5.
+- **Repeated PII:** `unplanned_repeats` finds any other place that spells the same digits as a span
+  being redacted, in any written form. Each one blocks finalization until it is in the plan too.
+- **Alignment quality (`assess_span`).** Every planned span is rated:
+  - `GOOD`: all words have timestamps.
+  - `UNCERTAIN`: for recognizer timestamps only, when a word's recognizer probability is below 0.5,
+    or its duration is implausible (over 0.5 s + 0.6 s per spoken character, or under 0.03 s).
+  - `MISSING`: a word has no usable timestamp, or part of the span is not covered by any word.
+- **No precise-looking guesses.** `UNCERTAIN` and `MISSING` spans produce **no** mute interval and
+  block finalization with an explicit reason, until a reviewer sets the interval with
+  `set_audio_interval`.
+  - That call needs a reviewer, a reason, a known finding or reviewer-redaction id, and
+    0 ≤ start < end ≤ duration.
+  - It is stored as an append-only, hash-chained `AUDIO_INTERVAL_SET` event that also records the
+    computed proposal.
+  - A reviewer interval is used exactly as given, with no padding added.
+- **Padding.** Exact synthetic timings get 0.05 s on each side. Recognizer timings get 0.25 s,
+  provisional until A7 measures the actual boundary error.
+- **Merging:** overlapping intervals are merged before rendering. Every channel is replaced.
+- **Per-finding view (`ReviewSession.audio_findings`).** Each finding or reviewer redaction shows:
+  - finding id and category;
+  - transcript character span and text;
+  - computed and effective interval, and where the interval came from;
+  - alignment quality and reasons;
+  - source transcription (its SHA-256, or the aligner for exact timings);
+  - policy evidence citations;
+  - review status.
+- **Preview:** `preview_audio()` renders the redacted recording in memory only, with nothing written
+  or logged.
+- **Tests (24):**
+  - spoken-number normalization in five written forms;
+  - repeated PII in a different form;
+  - low-probability (simulated noisy) and implausible-duration words;
+  - words missing timestamps, both from fake recognizer output and from removed alignment words;
+  - blocked finalization for `UNCERTAIN` and `MISSING`;
+  - a reviewer interval resolving the block, with exact sample checks on the rendered output;
+  - interval bounds and input validation;
+  - overlapping intervals merged and muted on both stereo channels;
+  - the acceptance check over records 701 and 702: every approved finding is bounded or flagged.
+- **Not yet tested here:** noise on real recognizer output. A7 measures that on rendered noisy audio.

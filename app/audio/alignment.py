@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -147,3 +148,53 @@ def spans_to_intervals(alignment: AudioAlignment, spans, transcript: str,
         except AlignmentError as exc:
             errors.append(str(exc))
     return intervals, errors
+
+
+# --- alignment quality --------------------------------------------------------------------------
+
+MIN_WORD_PROBABILITY = 0.5  # below this the recognizer itself was unsure of the word
+MAX_SECONDS_PER_CHAR = 0.6  # a word lasting longer than 0.5 s + 0.6 s per spoken character is implausible
+MIN_WORD_SECONDS = 0.03
+
+
+class SpanAlignment(BaseModel):
+    """How well a transcript span is located in the recording.
+
+    GOOD: every spoken character is covered by words with plausible timestamps (exact for synthesized audio).
+    UNCERTAIN: covered, but a word has a low recognizer probability or an implausible duration; a reviewer
+      must confirm or set the interval before it is used.
+    MISSING: part of the span has no timestamps; no interval is produced at all.
+    """
+
+    char_start: int
+    char_end: int
+    quality: Literal["GOOD", "UNCERTAIN", "MISSING"]
+    interval: AudioInterval | None = None
+    reasons: list[str] = Field(default_factory=list)
+
+
+def assess_span(alignment: AudioAlignment, start: int, end: int, transcript: str,
+                finding_ids: list[str] | None = None) -> SpanAlignment:
+    padding = DEFAULT_PADDING_S if alignment.padding_s is None else alignment.padding_s
+    unaligned = [u for u in alignment.unaligned if u.start < end and u.end > start]
+    try:
+        interval = span_to_interval(alignment, start, end, transcript, finding_ids, padding)
+    except AlignmentError:
+        interval = None
+    if interval is None or unaligned:
+        reasons = [f"no timestamps for {u.text!r} ({u.reason})" for u in unaligned] or [
+            "part of the span is not covered by any aligned word"]
+        return SpanAlignment(char_start=start, char_end=end, quality="MISSING", reasons=reasons)
+    reasons = []
+    if not alignment.exact:
+        for w in (w for w in alignment.words if w.start < end and w.end > start):
+            spoken = sum(1 for c in w.text if c not in UNSPOKEN)
+            duration = w.end_s - w.start_s
+            if w.probability is not None and w.probability < MIN_WORD_PROBABILITY:
+                reasons.append(f"recognizer probability {w.probability:.2f} for {w.text!r} is below {MIN_WORD_PROBABILITY}")
+            if duration > 0.5 + MAX_SECONDS_PER_CHAR * spoken:
+                reasons.append(f"{w.text!r} lasts {duration:.2f} s, implausibly long for {spoken} spoken character(s)")
+            if duration < MIN_WORD_SECONDS:
+                reasons.append(f"{w.text!r} lasts {duration:.3f} s, implausibly short")
+    return SpanAlignment(char_start=start, char_end=end, quality="UNCERTAIN" if reasons else "GOOD", interval=interval,
+                         reasons=reasons)
