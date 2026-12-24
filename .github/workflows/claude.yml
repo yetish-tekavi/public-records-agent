@@ -69,6 +69,7 @@ jobs:
           key: chroma-onnx-all-MiniLM-L6-v2-v1
 
       - name: Download embedding model
+        continue-on-error: true  # semantic tests skip themselves without it; never block Claude on this
         run: python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; E()(['warm up'])"
 
       - name: Run Claude Code

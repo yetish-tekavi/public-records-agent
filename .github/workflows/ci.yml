@@ -43,8 +43,14 @@ jobs:
           path: ~/.cache/chroma/onnx_models
           key: chroma-onnx-all-MiniLM-L6-v2-v1
 
+      # Not fatal: if the download fails, the semantic tests skip themselves (reported in the pytest output).
       - name: Download embedding model
-        run: python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; E()(['warm up'])"
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; E()(['warm up'])" 2>&1 | tee model-download.txt \
+            || { echo "::warning title=Embedding model download failed::$(tail -n 3 model-download.txt | tr '\n' ' ')"; exit 1; }
 
       - name: Run tests
         shell: bash
@@ -62,6 +68,7 @@ jobs:
             tail -n 25 pytest-output.txt 2>/dev/null || echo "pytest did not run"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=pytest result::$(tail -n 1 pytest-output.txt 2>/dev/null || echo 'pytest did not run')"
 
       - uses: actions/upload-artifact@v4
         if: always()
