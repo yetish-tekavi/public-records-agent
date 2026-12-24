@@ -13,6 +13,7 @@ No status is based on reading the code alone.
 | Baseline | PASS | 336 passed, 0 failed (`evidence/baseline_pytest.txt`); see `baseline.md` |
 | A1 Audio ingestion | PASS | `tests/test_audio_ingest.py`: 8 passed. `tests/test_audio_redaction.py`: 22 passed on the regenerated recordings |
 | A2 Transcription | PASS | `tests/test_audio_transcription.py`: 8 passed, 7 with a mocked backend and 1 real `small.en` CPU run on `record_701.wav` |
+| A3 Colab integration | PASS (CPU) / BLOCKED (GPU) | Every notebook cell was executed locally on CPU (`evidence/notebook_local_cpu_run.txt`): transcription, artifacts, resume after restart, and import back. `tests/test_audio_pipeline.py`: 8 passed. `tests/test_audio_notebook.py`: 3 passed. **A Colab GPU run needs the user**; see below |
 
 ## A1: Audio ingestion
 
@@ -59,3 +60,40 @@ No status is based on reading the code alone.
   test's 1.5 s edge tolerance. Exact timing errors are measured in A7.
 - **Dependencies:** optional, in `requirements-audio.txt`. Real-model tests are marked `asr_model`
   and skip when faster-whisper or the cached model is absent; they never download.
+
+## A3: Google Colab integration
+
+- **`app/audio/pipeline.py`** (used by the notebook and the command line):
+  - `process_recording` writes `transcription.json`, `alignment.json`, `record.txt` and a manifest
+    of SHA-256 hashes.
+  - It is resumable: a finished transcription for the same audio hash is reused.
+  - It refuses non-synthetic input.
+  - Words without usable timestamps are listed in `unaligned`, never guessed.
+- **`import_artifacts`** brings Colab results back into the application. It:
+  - verifies every hash;
+  - verifies that the transcription came from the exact local recording;
+  - re-derives the alignment with the local code, which must match byte for byte;
+  - stores a read-only copy of the audio;
+  - adds the record and a synthetic request to `outputs/audio_dataset`, which the app opens
+    without needing ground truth (`load_request_record_pairs`).
+- **`notebooks/audio_redaction_colab.ipynb`** holds no business logic. Its cells cover the
+  environment and GPU check, the repository (cloned on the correct branch in Colab), pinned
+  installs, model loading, input selection with an optional upload, resumable processing,
+  benchmark and metadata, and a zip download. It also has instructions for returning the
+  artifacts.
+- **Local CPU execution, recorded:** `small.en` int8 transcribed 60.3 s of audio in 19.6 s (real-time
+  factor 0.33) after a 3.9 s load from cache. A second run reused both transcriptions, and the import
+  succeeded.
+- **GPU: BLOCKED, needs the user.** There is no CUDA device here, and Colab requires a signed-in
+  browser session.
+  1. Open
+     `https://colab.research.google.com/github/yetish-tekavi/public-records-agent/blob/feature/audio-redaction-colab/notebooks/audio_redaction_colab.ipynb`
+     (this works once the branch is pushed).
+  2. Choose Runtime → Change runtime type → T4 GPU, then Run all.
+  3. Expected output: `pra_audio_artifacts_<time>.zip` containing `artifacts/TEST-8NN/{transcription,alignment,manifest}.json`,
+     `record.txt`, `run_metadata.json` (showing the GPU name) and `benchmark.json` (showing
+     `"device": "cuda"`).
+  4. Send back `benchmark.json` and `run_metadata.json`.
+- **WhisperX was not installed.** It would add PyTorch and wav2vec2 alignment models, which are
+  large. A7 measures faster-whisper's boundary error against exact ground truth to decide whether
+  WhisperX is needed.

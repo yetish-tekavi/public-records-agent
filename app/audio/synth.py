@@ -215,7 +215,7 @@ def _add_noise(channels: list[array], words, rate: int, options: RenderOptions) 
 def alignment_for(record_id: str, audio_name: str, rendered: Rendered, sample_rate: int = SAMPLE_RATE) -> AudioAlignment:
     return AudioAlignment(record_id=record_id, audio_file=audio_name, audio_sha256=sha256_bytes(rendered.wav),
                           transcript_sha256=sha256_bytes(rendered.body.encode("utf-8")), sample_rate=sample_rate,
-                          duration_s=rendered.duration_s, aligner=ALIGNER, words=rendered.words)
+                          duration_s=rendered.duration_s, aligner=ALIGNER, words=rendered.words, exact=True)
 
 
 def synthesize(record_path: Path, options: RenderOptions | None = None) -> tuple[Path, Path]:

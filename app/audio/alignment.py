@@ -35,6 +35,7 @@ class AlignedWord(BaseModel):
     end: int = Field(gt=0)
     start_s: float = Field(ge=0)  # seconds into the recording
     end_s: float = Field(gt=0)
+    probability: float | None = None  # the recognizer's word probability, as reported; None for exact (synthesized) timings
 
     @model_validator(mode="after")
     def _check(self) -> AlignedWord:
@@ -43,6 +44,15 @@ class AlignedWord(BaseModel):
         if self.end_s <= self.start_s:
             raise ValueError(f"word {self.text!r}: end time {self.end_s} is not after start time {self.start_s}")
         return self
+
+
+class UnalignedWord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str
+    start: int
+    end: int
+    reason: str
 
 
 class AudioAlignment(BaseModel):
@@ -56,6 +66,11 @@ class AudioAlignment(BaseModel):
     duration_s: float = Field(gt=0)
     aligner: str = Field(min_length=1)
     words: list[AlignedWord]
+    exact: bool = False  # True only when timings are known by construction (synthesized audio), never for recognition
+    padding_s: float | None = Field(default=None, ge=0)  # interval padding for this alignment; None = DEFAULT_PADDING_S
+    source_transcription_sha256: str | None = None  # the transcription JSON these timings came from, if any
+    unaligned: list[UnalignedWord] = Field(default_factory=list)  # transcript words without usable timestamps
+
 
 
 class AudioInterval(BaseModel):

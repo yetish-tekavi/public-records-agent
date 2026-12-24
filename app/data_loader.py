@@ -171,3 +171,19 @@ def load_review_cases(data_dir: Path = DEFAULT_DATA_DIR) -> list[ReviewCase]:
 
     logger.info("Loaded %d review case(s) from %s", len(cases), data_dir)
     return cases
+
+
+def load_request_record_pairs(data_dir: Path = DEFAULT_DATA_DIR) -> list[tuple[PublicRecordRequest, PublicRecord]]:
+    """Every request with its matched record, without requiring ground truth.
+
+    For datasets that have no expected results, such as recordings transcribed by the audio pipeline.
+    Evaluation code must keep using ``load_review_cases``, which insists on ground truth.
+    """
+    records = {r.record_id: r for r in map(load_record, sorted((data_dir / "synthetic_records").glob("record_*.txt")))}
+    pairs = []
+    for path in sorted((data_dir / "synthetic_requests").glob("request_*.txt")):
+        request = load_request(path)
+        if request.record_id not in records:
+            raise DataLoadError(path, f"no record found with id {request.record_id}")
+        pairs.append((request, records[request.record_id]))
+    return pairs

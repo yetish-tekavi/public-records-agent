@@ -12,350 +12,404 @@
    "start": 12,
    "end": 20,
    "start_s": 0.3,
-   "end_s": 0.8466
+   "end_s": 0.8466,
+   "probability": null
   },
   {
    "text": "public",
    "start": 21,
    "end": 27,
    "start_s": 0.9166,
-   "end_s": 1.338
+   "end_s": 1.338,
+   "probability": null
   },
   {
    "text": "works",
    "start": 28,
    "end": 33,
    "start_s": 1.408,
-   "end_s": 1.8825
+   "end_s": 1.8825,
+   "probability": null
   },
   {
    "text": "how",
    "start": 35,
    "end": 38,
    "start_s": 2.1325,
-   "end_s": 2.397
+   "end_s": 2.397,
+   "probability": null
   },
   {
    "text": "can",
    "start": 39,
    "end": 42,
    "start_s": 2.467,
-   "end_s": 2.8649
+   "end_s": 2.8649,
+   "probability": null
   },
   {
    "text": "I",
    "start": 43,
    "end": 44,
    "start_s": 2.9349,
-   "end_s": 3.1107
+   "end_s": 3.1107,
+   "probability": null
   },
   {
    "text": "help",
    "start": 45,
    "end": 49,
    "start_s": 3.1808,
-   "end_s": 3.6023
+   "end_s": 3.6023,
+   "probability": null
   },
   {
    "text": "you",
    "start": 50,
    "end": 53,
    "start_s": 3.6723,
-   "end_s": 3.974
+   "end_s": 3.974,
+   "probability": null
   },
   {
    "text": "The",
    "start": 63,
    "end": 66,
    "start_s": 4.574,
-   "end_s": 4.8314
+   "end_s": 4.8314,
+   "probability": null
   },
   {
    "text": "streetlight",
    "start": 67,
    "end": 78,
    "start_s": 4.9014,
-   "end_s": 5.6856
+   "end_s": 5.6856,
+   "probability": null
   },
   {
    "text": "in",
    "start": 79,
    "end": 81,
    "start_s": 5.7556,
-   "end_s": 6.1341
+   "end_s": 6.1341,
+   "probability": null
   },
   {
    "text": "front",
    "start": 82,
    "end": 87,
    "start_s": 6.2041,
-   "end_s": 6.7981
+   "end_s": 6.7981,
+   "probability": null
   },
   {
    "text": "of",
    "start": 88,
    "end": 90,
    "start_s": 6.8681,
-   "end_s": 7.266
+   "end_s": 7.266,
+   "probability": null
   },
   {
    "text": "the",
    "start": 91,
    "end": 94,
    "start_s": 7.336,
-   "end_s": 7.5934
+   "end_s": 7.5934,
+   "probability": null
   },
   {
    "text": "library",
    "start": 95,
    "end": 102,
    "start_s": 7.6634,
-   "end_s": 8.2961
+   "end_s": 8.2961,
+   "probability": null
   },
   {
    "text": "has",
    "start": 103,
    "end": 106,
    "start_s": 8.3661,
-   "end_s": 8.8595
+   "end_s": 8.8595,
+   "probability": null
   },
   {
    "text": "been",
    "start": 107,
    "end": 111,
    "start_s": 8.9295,
-   "end_s": 9.3473
+   "end_s": 9.3473,
+   "probability": null
   },
   {
    "text": "out",
    "start": 112,
    "end": 115,
    "start_s": 9.4172,
-   "end_s": 9.7461
+   "end_s": 9.7461,
+   "probability": null
   },
   {
    "text": "for",
    "start": 116,
    "end": 119,
    "start_s": 9.8161,
-   "end_s": 10.3371
+   "end_s": 10.3371,
+   "probability": null
   },
   {
    "text": "a",
    "start": 120,
    "end": 121,
    "start_s": 10.4071,
-   "end_s": 10.627
+   "end_s": 10.627,
+   "probability": null
   },
   {
    "text": "week",
    "start": 122,
    "end": 126,
    "start_s": 10.697,
-   "end_s": 11.1092
+   "end_s": 11.1092,
+   "probability": null
   },
   {
    "text": "Can",
    "start": 140,
    "end": 143,
    "start_s": 11.7093,
-   "end_s": 12.1071
+   "end_s": 12.1071,
+   "probability": null
   },
   {
    "text": "I",
    "start": 144,
    "end": 145,
    "start_s": 12.1771,
-   "end_s": 12.353
+   "end_s": 12.353,
+   "probability": null
   },
   {
    "text": "get",
    "start": 146,
    "end": 149,
    "start_s": 12.423,
-   "end_s": 12.6996
+   "end_s": 12.6996,
+   "probability": null
   },
   {
    "text": "a",
    "start": 150,
    "end": 151,
    "start_s": 12.7696,
-   "end_s": 12.9424
+   "end_s": 12.9424,
+   "probability": null
   },
   {
    "text": "callback",
    "start": 152,
    "end": 160,
    "start_s": 13.0124,
-   "end_s": 13.6096
+   "end_s": 13.6096,
+   "probability": null
   },
   {
    "text": "number",
    "start": 161,
    "end": 167,
    "start_s": 13.6796,
-   "end_s": 14.1005
+   "end_s": 14.1005,
+   "probability": null
   },
   {
    "text": "in",
    "start": 168,
    "end": 170,
    "start_s": 14.1705,
-   "end_s": 14.4298
+   "end_s": 14.4298,
+   "probability": null
   },
   {
    "text": "case",
    "start": 171,
    "end": 175,
    "start_s": 14.4998,
-   "end_s": 14.9036
+   "end_s": 14.9036,
+   "probability": null
   },
   {
    "text": "the",
    "start": 176,
    "end": 179,
    "start_s": 14.9736,
-   "end_s": 15.192
+   "end_s": 15.192,
+   "probability": null
   },
   {
    "text": "crew",
    "start": 180,
    "end": 184,
    "start_s": 15.262,
-   "end_s": 15.6329
+   "end_s": 15.6329,
+   "probability": null
   },
   {
    "text": "has",
    "start": 185,
    "end": 188,
    "start_s": 15.7029,
-   "end_s": 16.1066
+   "end_s": 16.1066,
+   "probability": null
   },
   {
    "text": "questions",
    "start": 189,
    "end": 198,
    "start_s": 16.1766,
-   "end_s": 16.8431
+   "end_s": 16.8431,
+   "probability": null
   },
   {
    "text": "Sure",
    "start": 208,
    "end": 212,
    "start_s": 17.4431,
-   "end_s": 17.9771
+   "end_s": 17.9771,
+   "probability": null
   },
   {
    "text": "my",
    "start": 214,
    "end": 216,
    "start_s": 18.2271,
-   "end_s": 18.5121
+   "end_s": 18.5121,
+   "probability": null
   },
   {
    "text": "personal",
    "start": 217,
    "end": 225,
    "start_s": 18.5821,
-   "end_s": 19.185
+   "end_s": 19.185,
+   "probability": null
   },
   {
    "text": "phone",
    "start": 226,
    "end": 231,
    "start_s": 19.255,
-   "end_s": 19.8084
+   "end_s": 19.8084,
+   "probability": null
   },
   {
    "text": "number",
    "start": 232,
    "end": 238,
    "start_s": 19.8784,
-   "end_s": 20.4054
+   "end_s": 20.4054,
+   "probability": null
   },
   {
    "text": "is",
    "start": 239,
    "end": 241,
    "start_s": 20.4754,
-   "end_s": 20.8704
+   "end_s": 20.8704,
+   "probability": null
   },
   {
    "text": "609-555-0173",
    "start": 242,
    "end": 254,
    "start_s": 20.9404,
-   "end_s": 24.849
+   "end_s": 24.849,
+   "probability": null
   },
   {
    "text": "Thank",
    "start": 268,
    "end": 273,
    "start_s": 25.449,
-   "end_s": 25.8805
+   "end_s": 25.8805,
+   "probability": null
   },
   {
    "text": "you",
    "start": 274,
    "end": 277,
    "start_s": 25.9505,
-   "end_s": 26.2523
+   "end_s": 26.2523,
+   "probability": null
   },
   {
    "text": "A",
    "start": 279,
    "end": 280,
    "start_s": 26.7022,
-   "end_s": 26.875
+   "end_s": 26.875,
+   "probability": null
   },
   {
    "text": "crew",
    "start": 281,
    "end": 285,
    "start_s": 26.945,
-   "end_s": 27.3159
+   "end_s": 27.3159,
+   "probability": null
   },
   {
    "text": "will",
    "start": 286,
    "end": 290,
    "start_s": 27.3859,
-   "end_s": 27.7087
+   "end_s": 27.7087,
+   "probability": null
   },
   {
    "text": "check",
    "start": 291,
    "end": 296,
    "start_s": 27.7787,
-   "end_s": 28.1848
+   "end_s": 28.1848,
+   "probability": null
   },
   {
    "text": "the",
    "start": 297,
    "end": 300,
    "start_s": 28.2548,
-   "end_s": 28.4731
+   "end_s": 28.4731,
+   "probability": null
   },
   {
    "text": "light",
    "start": 301,
    "end": 306,
    "start_s": 28.5431,
-   "end_s": 28.839
+   "end_s": 28.839,
+   "probability": null
   },
   {
    "text": "tomorrow",
    "start": 307,
    "end": 315,
    "start_s": 28.909,
-   "end_s": 29.418
+   "end_s": 29.418,
+   "probability": null
   },
   {
    "text": "morning",
    "start": 316,
    "end": 323,
    "start_s": 29.488,
-   "end_s": 29.9262
+   "end_s": 29.9262,
+   "probability": null
   }
- ]
+ ],
+ "exact": true,
+ "padding_s": null,
+ "source_transcription_sha256": null,
+ "unaligned": []
 }

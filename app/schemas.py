@@ -25,6 +25,7 @@ class RecordType(str, Enum):
     CALL_TRANSCRIPT = "call_transcript"
     INCIDENT_REPORT = "incident_report"
     INSPECTION_LOG = "inspection_log"
+    AUDIO_TRANSCRIPT = "audio_transcript"  # machine transcript of a recording (speech recognition)
 
 
 class SensitiveCategory(str, Enum):
