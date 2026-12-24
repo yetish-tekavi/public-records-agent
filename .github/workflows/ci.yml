@@ -1,0 +1,73 @@
+# Runs the full pytest suite. Read-only token, no secrets, no pull_request_target:
+# pull requests from forks run here with GitHub's read-only token and cannot reach any secret.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"  # the only version the project has been tested on
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # The semantic-retrieval tests skip themselves when this model is absent; download it so they run.
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/chroma/onnx_models
+          key: chroma-onnx-all-MiniLM-L6-v2-v1
+
+      - name: Download embedding model
+        run: python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; E()(['warm up'])"
+
+      - name: Run tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -ra --junitxml=test-results.xml 2>&1 | tee pytest-output.txt
+
+      - name: Test summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '### pytest'
+            echo '```'
+            tail -n 25 pytest-output.txt 2>/dev/null || echo "pytest did not run"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            test-results.xml
+            pytest-output.txt
+          if-no-files-found: ignore

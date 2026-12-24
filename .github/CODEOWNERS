@@ -1,0 +1,12 @@
+# With "Require review from Code Owners" enabled on main, every pull request (including Claude's)
+# needs the repository owner's approval. Security-sensitive paths are listed explicitly so the
+# requirement stays visible even if the default rule is narrowed later.
+*                         @yetish-tekavi
+
+/.github/                 @yetish-tekavi
+/CLAUDE.md                @yetish-tekavi
+/app/review/              @yetish-tekavi
+/app/tools/redaction.py   @yetish-tekavi
+/app/mcp_server.py        @yetish-tekavi
+/requirements*.txt        @yetish-tekavi
+/.env.example             @yetish-tekavi
