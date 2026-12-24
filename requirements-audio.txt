@@ -1,0 +1,9 @@
+# Optional: speech recognition for audio records (app/audio/transcription.py). Not needed for text records,
+# for reviewing existing audio records, or for the test suite (ASR tests skip when these are absent).
+# Tested on Windows/Python 3.14 (CPU, int8). On Google Colab the same pins run on CUDA (float16); see notebooks/.
+# av is a faster-whisper dependency; the project decodes WAV itself because faster-whisper 1.2.1's decoder
+# is incompatible with av 19 (docs/audio_redaction/baseline.md).
+faster-whisper==1.2.1
+ctranslate2==4.9.5
+av==19.1.0
+tokenizers==0.23.3
