@@ -1,0 +1,28 @@
+{
+  "request_id": "OPRA-TEST-702",
+  "record_id": "TEST-702",
+  "requires_redaction": true,
+  "findings": [
+    {
+      "finding_id": "TEST-702-F01",
+      "record_id": "TEST-702",
+      "category": "PERSON_NAME",
+      "text": "Marisol Quintero",
+      "start": 211,
+      "end": 227,
+      "detector": "ground_truth",
+      "confidence": 1.0
+    },
+    {
+      "finding_id": "TEST-702-F02",
+      "record_id": "TEST-702",
+      "category": "DATE_OF_BIRTH",
+      "text": "04/12/1986",
+      "start": 243,
+      "end": 253,
+      "detector": "ground_truth",
+      "confidence": 1.0
+    }
+  ],
+  "notes": "Date of birth is categorical (month and day of birth); the caller's name depends on a privacy judgment, so a human decides."
+}

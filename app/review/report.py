@@ -43,7 +43,9 @@ def build_audit_report(session: ReviewSession) -> dict[str, Any]:
         "session_id": session.session_id,
         "request_id": session.request.request_id,
         "record_id": session.record_id,
-        "source": {"record_path": session.record_path, "text_sha256": session.source_text_sha256, "file_sha256": session.source_file_sha256},
+        "source": {"record_path": session.record_path, "text_sha256": session.source_text_sha256, "file_sha256": session.source_file_sha256,
+                   **({"audio_path": session.audio.audio_path, "audio_sha256": session.audio.audio_sha256,
+                       "aligner": session.audio.alignment.aligner} if session.audio else {})},
         "workflow": session.workflow,
         "findings": findings,
         "reviewer_added_redactions": [m.model_dump() for m in session.manual_redactions()],
@@ -52,6 +54,8 @@ def build_audit_report(session: ReviewSession) -> dict[str, Any]:
         "final_redaction_plan": finalized.payload["plan"] if finalized else [s.model_dump() for s in session.redaction_plan()],
         "finalization": ({"finalized": True, "authorized_by": finalized.payload["authorized_by"], "timestamp": finalized.timestamp,
                           "derivative_path": finalized.payload["derivative_path"], "derivative_sha256": finalized.payload["derivative_sha256"],
+                          **{k: finalized.payload[k] for k in ("audio_derivative_path", "audio_derivative_sha256", "audio_mode", "audio_intervals")
+                             if k in finalized.payload},
                           "published": False}
                          if finalized else {"finalized": False,
                                             "blocked_attempts": [e.payload | {"timestamp": e.timestamp, "reviewer": e.actor}

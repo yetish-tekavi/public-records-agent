@@ -19,6 +19,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.audio.alignment import AlignmentError, span_to_interval  # noqa: E402
 from app.data_loader import PROJECT_ROOT, load_review_cases  # noqa: E402
 from app.review.redact import RedactionSpan  # noqa: E402
 from app.review.report import build_audit_report  # noqa: E402
@@ -29,6 +30,7 @@ DATASETS = {
     "Milestone 4 scenarios": PROJECT_ROOT / "data" / "milestone_4",
     "Core synthetic dataset": PROJECT_ROOT / "data",
     "Checkpoint 3.1": PROJECT_ROOT / "data" / "checkpoint_3_1",
+    "Audio recordings": PROJECT_ROOT / "data" / "audio",
 }
 STATUS_LABEL = {
     ItemStatus.PENDING: "🟡 pending", ItemStatus.APPROVED: "🟢 approved", ItemStatus.MODIFIED: "🔵 modified",
@@ -118,6 +120,28 @@ def highlighted_record(session: ReviewSession) -> str:
     return '<div style="white-space: pre-wrap; font-family: monospace;">' + "".join(out) + "</div>"
 
 
+def audio_time(session: ReviewSession, start: int, end: int) -> str:
+    """Where a transcript span is heard in the recording, e.g. '13.74–18.97 s'."""
+    if not session.audio:
+        return "—"
+    try:
+        iv = span_to_interval(session.audio.alignment, start, end, session.record_text)
+    except AlignmentError:
+        return "not aligned"
+    return f"{iv.start_s:.2f}–{iv.end_s:.2f} s"
+
+
+def audio_panel(session: ReviewSession) -> None:
+    path = Path(session.audio.audio_path)
+    st.markdown("**Original synthetic recording** (unchanged; the transcript above is aligned to it word by word)")
+    if path.exists():
+        st.audio(path.read_bytes(), format="audio/wav")
+    else:
+        st.error(f"Recording {path.name} is missing.")
+    st.caption(f"{path.name} · {session.audio.alignment.duration_s:.1f} s · sha256 `{session.audio.audio_sha256[:16]}…` · "
+               f"alignment: {session.audio.alignment.aligner}")
+
+
 def manual_redaction_panel(session: ReviewSession, reviewer: str) -> None:
     st.header("Add a redaction for text the detector missed")
     st.caption("Use this when you see sensitive text that was not detected (for example a number written in words). "
@@ -194,7 +218,8 @@ def finding_card(session: ReviewSession, state, reviewer: str) -> None:
     with st.container(border=True):
         st.subheader(f"{f.finding_id} · {f.category.value}")
         c1, c2, c3 = st.columns(3)
-        c1.markdown(f"**Detected text:** `{f.text}`  \n**Position:** [{f.start}:{f.end}]  \n**Detection confidence:** {f.confidence}")
+        c1.markdown(f"**Detected text:** `{f.text}`  \n**Position:** [{f.start}:{f.end}]  \n**Detection confidence:** {f.confidence}"
+                    + (f"  \n**Heard at:** {audio_time(session, f.start, f.end)}" if session.audio else ""))
         c2.markdown(f"**Proposed action:** `{rec.action.value}`  \n**Policy evidence:** {state.evidence_status}  \n"
                     f"**Reasoning method:** {METHOD_LABEL[state.reasoning_method]}")
         c3.markdown(f"**Status:** {STATUS_LABEL[state.status]}  \n**Re-evaluations:** {state.reevaluation_attempts}/2")
@@ -290,7 +315,12 @@ def finalization_panel(session: ReviewSession, reviewer: str) -> None:
     plan = session.redaction_plan()
     st.markdown("**Redaction plan** (applied to the original text by exact offsets)")
     st.dataframe([{"start": s.start, "end": s.end, "original": s.expected_text, "replacement": s.replacement,
-                   "findings": ", ".join(s.finding_ids), "source": s.source} for s in plan] or [{"plan": "empty"}], hide_index=True)
+                   "findings": ", ".join(s.finding_ids), "source": s.source,
+                   **({"audio bleeped": audio_time(session, s.start, s.end)} if session.audio else {})}
+                  for s in plan] or [{"plan": "empty"}], hide_index=True)
+    if session.audio and not session.finalized:
+        st.caption("Each span is also bleeped in the recording over the time its words are spoken (plus 0.05 s on each side). "
+                   "A span that cannot be located in the recording blocks finalization.")
     if session.finalized:
         e = next(e for e in session.events if e.action == "FINALIZED")
         st.success(f"Finalized by {e.payload['authorized_by']} at {e.timestamp}. Derivative `{e.payload['derivative_path']}` "
@@ -298,6 +328,12 @@ def finalization_panel(session: ReviewSession, reviewer: str) -> None:
         path = PROJECT_ROOT / e.payload["derivative_path"]
         if path.exists():
             st.code(path.read_text(encoding="utf-8"), language=None)
+        if "audio_derivative_path" in e.payload:
+            audio_path = PROJECT_ROOT / e.payload["audio_derivative_path"]
+            st.markdown(f"**Redacted recording** `{e.payload['audio_derivative_path']}` (sha256 {e.payload['audio_derivative_sha256'][:16]}…), "
+                        f"{len(e.payload['audio_intervals'])} interval(s) replaced with a {e.payload['audio_mode']}")
+            if audio_path.exists():
+                st.audio(audio_path.read_bytes(), format="audio/wav")
         return
     authorize = st.checkbox("I authorize this final redaction plan for the synthetic derivative", key="authorize")
     blockers = session.finalization_blockers(reviewer, authorize)
@@ -350,12 +386,16 @@ def main() -> None:
     with right:
         st.markdown("**Original synthetic record** (unchanged; findings highlighted)")
         st.markdown(highlighted_record(session), unsafe_allow_html=True)
+        if session.audio:
+            audio_panel(session)
 
     states = session.states()
     st.header("Findings")
     st.dataframe([{"finding": s.finding_id, "category": session.item(s.finding_id).finding.category.value,
                    "text": session.item(s.finding_id).finding.text,
                    "position": f"[{session.item(s.finding_id).finding.start}:{session.item(s.finding_id).finding.end}]",
+                   **({"heard at": audio_time(session, session.item(s.finding_id).finding.start, session.item(s.finding_id).finding.end)}
+                      if session.audio else {}),
                    "confidence": session.item(s.finding_id).finding.confidence, "evidence": s.evidence_status,
                    "method": METHOD_LABEL[s.reasoning_method], "proposed": s.recommendation.action.value, "status": STATUS_LABEL[s.status]}
                   for s in states] or [{"finding": "none detected"}], hide_index=True)

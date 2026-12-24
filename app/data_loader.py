@@ -36,6 +36,7 @@ RECORD_HEADERS = {
     "title": "title",
     "record date": "record_date",
     "synthetic": "synthetic",
+    "audio file": "audio_file",
 }
 TRUE_VALUES = {"yes", "true"}
 

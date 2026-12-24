@@ -31,7 +31,7 @@ CMU **Building Agentic AI Systems** capstone (Research Assistant track). An agen
 [Prerequisites](#prerequisites) · [Installation](#installation) · [Environment variables](#environment-variables) ·
 [Policy sources](#public-policy-sources) · [Synthetic data](#synthetic-test-data) · [Run the application](#run-the-application) ·
 [Tests](#run-the-tests) · [Retrieval demo](#reproduce-the-retrieval-demonstration) · [ToT demo](#reproduce-the-multi-agent-and-tot-demonstration) ·
-[Human review](#human-review-instructions) · [Evaluation](#evaluation-commands-and-outputs) · [Limitations](#limitations-and-safety-assumptions) ·
+[Human review](#human-review-instructions) · [Audio redaction](#audio-redaction) · [Evaluation](#evaluation-commands-and-outputs) · [Limitations](#limitations-and-safety-assumptions) ·
 [Repository layout](#repository-layout)
 
 ## Overview
@@ -172,6 +172,7 @@ No variables are required. `.env` is git-ignored; copy `.env.example` only if yo
 | `data/checkpoint_3_1/` | Checkpoint 3.1 phone-number record |
 | `data/milestone_4/` | Workflow scenarios: TEST-201 clear, 202 ambiguous (retired judge), 203 missing evidence (IP address), 204 ToT failure protection |
 | `data/milestone_6/` | 22 evaluation scenarios (generated from `app/evaluation/scenarios.py`); expected outcomes in `expected/scenarios.json` |
+| `data/audio/` | Two synthetic call recordings with transcripts and word alignments: TEST-701 callback phone number, 702 caller name and date of birth ([Audio redaction](#audio-redaction)) |
 
 Records are plain text: a `Key: Value` header, a blank line, then the body. Ground-truth offsets
 index the body.
@@ -258,6 +259,45 @@ URL. Add `&expand=1` to open the reasoning panels. For example:
 `http://localhost:8501/?session=docs/milestone_5/scenarios/OPRA-TEST-202-70804a4f.json&expand=1`.
 Changes are saved to `outputs/reviews/`, never back to the loaded file.
 
+## Audio redaction
+
+A record can carry a recording. Its body is then the call transcript, and an `Audio File:` header
+points to a 16-bit PCM WAV, relative to the dataset folder. A `<recording>.alignment.json` file
+sits beside the WAV and gives each spoken word's character span in the transcript and its time
+range in the recording.
+
+- **Same pipeline as text.** Detection, policy research, ToT and human review run on the
+  transcript exactly as on any other record.
+- **Audio is produced only at finalization.**
+  - Each approved, modified or reviewer-added span is mapped to the time its words are spoken, plus
+    0.05 s on each side.
+  - That time range is replaced with a 1 kHz tone (`app/audio/redact_audio.py`).
+  - The redacted WAV is written next to the redacted transcript in `outputs/derivatives/`, with
+    both hashes in the `FINALIZED` event.
+- **Fails closed.** Finalization is blocked, and neither derivative is written, if:
+  - the recording changed after analysis;
+  - the alignment does not match the transcript;
+  - or a span contains speakable text that no aligned word covers, such as a speaker label.
+- **Validated output.**
+  - Every sample outside the bleeped ranges is checked to be identical to the original.
+  - Every sample inside them is checked to be exactly the tone.
+  - The source recording is never modified.
+
+In the reviewer app, choose the **Audio recordings** dataset. Each finding shows where it is heard,
+the record panel plays the original, and the finalization panel plays the redacted recording.
+
+The committed recordings are synthetic. They were generated offline with the built-in Windows speech
+synthesizer, which reports where each word starts, so the alignment is exact rather than
+recognised. Regenerate them on Windows with:
+
+```bash
+python -m app.audio.synth data/audio/synthetic_records/record_701.txt data/audio/synthetic_records/record_702.txt
+```
+
+**Not included: speech recognition.** Real recordings would need a speech-to-text engine that
+outputs word timestamps (for example a local Whisper model) to write the same alignment file. That
+is not installed or tested here.
+
 ## Evaluation commands and outputs
 
 ```bash
@@ -288,7 +328,8 @@ python -m app.evaluation.safety_report      # guardrail tests mapped to safety r
   (recall 17/19). The QA sweep flags both formats for the reviewer.
 - **Small evaluation.** 22 self-authored scenarios with a simulated reviewer; not a general accuracy
   claim.
-- **Prototype scope.** Text records only; single local reviewer without authentication; in-memory
+- **Prototype scope.** Text records, plus synthetic recordings with a supplied word alignment (no
+  speech recognition); single local reviewer without authentication; in-memory
   graph checkpoints.
 - **Assumptions:** inputs are synthetic; policy sources are public nj.gov documents; a human reads
   the evidence before authorizing; outputs stay local.
@@ -306,6 +347,7 @@ app/
   agents/                                  Milestone 3 single ReAct agent, planners, executors
   workflows/                               LangGraph state, agents, evidence classifier, ToT subgraph, orchestrator, runner
   review/                                  Review session (hash-chained events), re-evaluation, redaction, audit report
+  audio/                                   Word alignment, span-to-time mapping, WAV bleeping, synthetic recording generator
   review_app.py                            Streamlit reviewer interface
   evaluation/                              Scenarios, dataset builder, harness, metrics, reports, verify
   checkpoint_3_1.py, m4_demo.py, m5_demo.py, agent_demo.py, policy_search.py   Demos

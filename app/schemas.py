@@ -68,6 +68,7 @@ class PublicRecord(StrictModel):
     text: str = Field(min_length=1)
     synthetic: Literal[True]
     source_file: str | None = None
+    audio_file: str | None = None  # recording of this transcript, relative to the dataset folder
 
 
 class SensitiveDataFinding(StrictModel):

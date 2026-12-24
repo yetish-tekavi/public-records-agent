@@ -1,0 +1,134 @@
+"""Word-level alignment between a recording and its transcript, and span-to-time mapping.
+
+An audio record is a transcript (the record text every agent already works on) plus a recording and
+an alignment file that gives, for each spoken word, its character span in the transcript and its time
+range in the recording. Approved redactions are character spans of the transcript; this module turns
+them into time intervals of the recording.
+
+The mapping fails closed: if any character of a redaction span that could be spoken (anything but
+whitespace and pause punctuation) is not covered by an aligned word, the span cannot be located in the audio and finalization is blocked rather than guessed.
+
+Alignment files are JSON (``<recording stem>.alignment.json``, next to the recording). Any source that
+produces word timings can write one: the synthetic recordings here come from Windows speech synthesis
+(``app.audio.synth``), and a speech recognizer with word timestamps could produce the same format.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+DEFAULT_PADDING_S = 0.05
+# Characters that are never spoken on their own, so they need no alignment. Symbols such as @ $ % # are
+# spoken ("at", "dollars") and are deliberately not listed: an unaligned symbol blocks finalization.
+UNSPOKEN = frozenset(" \t\r\n.,;:!?\"'()[]-\u2013\u2014\u2026\u2018\u2019\u201c\u201d")
+
+
+class AlignedWord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(min_length=1)
+    start: int = Field(ge=0)  # character offsets into the transcript (record text)
+    end: int = Field(gt=0)
+    start_s: float = Field(ge=0)  # seconds into the recording
+    end_s: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _check(self) -> AlignedWord:
+        if self.end - self.start != len(self.text):
+            raise ValueError(f"word {self.text!r}: span length {self.end - self.start} does not match text length {len(self.text)}")
+        if self.end_s <= self.start_s:
+            raise ValueError(f"word {self.text!r}: end time {self.end_s} is not after start time {self.start_s}")
+        return self
+
+
+class AudioAlignment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_id: str
+    audio_file: str  # file name of the recording, in the same folder as the alignment file
+    audio_sha256: str
+    transcript_sha256: str
+    sample_rate: int = Field(gt=0)
+    duration_s: float = Field(gt=0)
+    aligner: str = Field(min_length=1)
+    words: list[AlignedWord]
+
+
+class AudioInterval(BaseModel):
+    """A time range of the recording to replace, with the transcript spans it came from."""
+
+    start_s: float = Field(ge=0)
+    end_s: float = Field(gt=0)
+    char_start: int
+    char_end: int
+    finding_ids: list[str] = Field(default_factory=list)
+
+
+class AlignmentError(ValueError):
+    """The alignment does not match the transcript or recording, or a span cannot be located in the audio."""
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def alignment_path_for(audio_path: Path) -> Path:
+    return audio_path.with_name(audio_path.stem + ".alignment.json")
+
+
+def load_alignment(path: Path) -> AudioAlignment:
+    return AudioAlignment.model_validate(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def validate_alignment(alignment: AudioAlignment, transcript: str, audio_bytes: bytes | None = None) -> list[str]:
+    """Every aligned word must point at its own text in this transcript, in order, inside the recording."""
+    errors = []
+    if alignment.transcript_sha256 != sha256_bytes(transcript.encode("utf-8")):
+        errors.append("the alignment was made for a different transcript (transcript hash mismatch)")
+    if audio_bytes is not None and alignment.audio_sha256 != sha256_bytes(audio_bytes):
+        errors.append("the recording no longer matches the aligned version (audio hash mismatch)")
+    previous_end = 0
+    for w in alignment.words:
+        if w.end > len(transcript) or transcript[w.start : w.end] != w.text:
+            errors.append(f"aligned word {w.text!r} does not match the transcript at [{w.start}:{w.end}]")
+        if w.start < previous_end:
+            errors.append(f"aligned word {w.text!r} at [{w.start}:{w.end}] overlaps or precedes the previous word")
+        if w.end_s > alignment.duration_s + 1e-6:
+            errors.append(f"aligned word {w.text!r} ends at {w.end_s}s, after the recording ends ({alignment.duration_s}s)")
+        previous_end = w.end
+    return errors
+
+
+def span_to_interval(alignment: AudioAlignment, start: int, end: int, transcript: str,
+                     finding_ids: list[str] | None = None, padding_s: float = DEFAULT_PADDING_S) -> AudioInterval:
+    """The time range covering every word that overlaps the character span [start, end), padded and clipped.
+
+    Raises AlignmentError if a character of the span that could be spoken is not covered by any aligned word.
+    """
+    words = [w for w in alignment.words if w.start < end and w.end > start]
+    covered = set()
+    for w in words:
+        covered.update(range(max(w.start, start), min(w.end, end)))
+    missing = [i for i in range(start, end) if i not in covered and transcript[i] not in UNSPOKEN]
+    if not words or missing:
+        raise AlignmentError(f"span [{start}:{end}] {transcript[start:end]!r} is not fully covered by aligned words, "
+                             "so it cannot be located in the recording")
+    return AudioInterval(start_s=max(0.0, min(w.start_s for w in words) - padding_s),
+                         end_s=min(alignment.duration_s, max(w.end_s for w in words) + padding_s),
+                         char_start=start, char_end=end, finding_ids=list(finding_ids or []))
+
+
+def spans_to_intervals(alignment: AudioAlignment, spans, transcript: str,
+                       padding_s: float = DEFAULT_PADDING_S) -> tuple[list[AudioInterval], list[str]]:
+    """Map redaction spans (anything with start, end, finding_ids) to intervals; return (intervals, errors)."""
+    intervals, errors = [], []
+    for s in spans:
+        try:
+            intervals.append(span_to_interval(alignment, s.start, s.end, transcript, s.finding_ids, padding_s))
+        except AlignmentError as exc:
+            errors.append(str(exc))
+    return intervals, errors

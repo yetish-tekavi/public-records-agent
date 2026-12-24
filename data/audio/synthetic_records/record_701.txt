@@ -1,0 +1,12 @@
+Record ID: TEST-701
+Record Type: call_transcript
+Title: Audio Scenario A - Streetlight Call With Callback Number
+Record Date: 2026-12-01
+Synthetic: yes
+Audio File: recordings/record_701.wav
+
+Dispatcher: Township public works, how can I help you?
+Caller: The streetlight in front of the library has been out for a week.
+Dispatcher: Can I get a callback number in case the crew has questions?
+Caller: Sure, my personal phone number is 609-555-0173.
+Dispatcher: Thank you. A crew will check the light tomorrow morning.
