@@ -1,361 +1,361 @@
 {
  "record_id": "TEST-701",
  "audio_file": "record_701.wav",
- "audio_sha256": "ba70ca0bddc7543b72a12960c637687bb4cde6e625c30720e1741fad7a3cac7c",
+ "audio_sha256": "b1b2a36dead1c5c1b4a6c14a58366598c634b3843c2acf233a9b24ec781d8631",
  "transcript_sha256": "e76488ceb52b3c4d0209d524e305bd8052ec92bdba5e2e7c26862c58e155f25f",
  "sample_rate": 8000,
- "duration_s": 24.53,
- "aligner": "windows-system-speech synthesis (word start times reported by the synthesizer; word end = next word start or end of sound)",
+ "duration_s": 30.8263,
+ "aligner": "windows-system-speech per-word synthesis (exact word boundaries by construction)",
  "words": [
   {
    "text": "Township",
    "start": 12,
    "end": 20,
-   "start_s": 0.0495,
-   "end_s": 0.277
+   "start_s": 0.3,
+   "end_s": 0.8466
   },
   {
    "text": "public",
    "start": 21,
    "end": 27,
-   "start_s": 0.277,
-   "end_s": 0.472
+   "start_s": 0.9166,
+   "end_s": 1.338
   },
   {
    "text": "works",
    "start": 28,
    "end": 33,
-   "start_s": 0.472,
-   "end_s": 0.9095
+   "start_s": 1.408,
+   "end_s": 1.8825
   },
   {
    "text": "how",
    "start": 35,
    "end": 38,
-   "start_s": 0.9095,
-   "end_s": 0.9945
+   "start_s": 2.1325,
+   "end_s": 2.397
   },
   {
    "text": "can",
    "start": 39,
    "end": 42,
-   "start_s": 0.9945,
-   "end_s": 1.1045
+   "start_s": 2.467,
+   "end_s": 2.8649
   },
   {
    "text": "I",
    "start": 43,
    "end": 44,
-   "start_s": 1.1045,
-   "end_s": 1.167
+   "start_s": 2.9349,
+   "end_s": 3.1107
   },
   {
    "text": "help",
    "start": 45,
    "end": 49,
-   "start_s": 1.167,
-   "end_s": 1.312
+   "start_s": 3.1808,
+   "end_s": 3.6023
   },
   {
    "text": "you",
    "start": 50,
    "end": 53,
-   "start_s": 1.312,
-   "end_s": 2.9804
+   "start_s": 3.6723,
+   "end_s": 3.974
   },
   {
    "text": "The",
    "start": 63,
    "end": 66,
-   "start_s": 4.0535,
-   "end_s": 4.0935
+   "start_s": 4.574,
+   "end_s": 4.8314
   },
   {
    "text": "streetlight",
    "start": 67,
    "end": 78,
-   "start_s": 4.0935,
-   "end_s": 4.3935
+   "start_s": 4.9014,
+   "end_s": 5.6856
   },
   {
    "text": "in",
    "start": 79,
    "end": 81,
-   "start_s": 4.3935,
-   "end_s": 4.4635
+   "start_s": 5.7556,
+   "end_s": 6.1341
   },
   {
    "text": "front",
    "start": 82,
    "end": 87,
-   "start_s": 4.4635,
-   "end_s": 4.6285
+   "start_s": 6.2041,
+   "end_s": 6.7981
   },
   {
    "text": "of",
    "start": 88,
    "end": 90,
-   "start_s": 4.6285,
-   "end_s": 4.6785
+   "start_s": 6.8681,
+   "end_s": 7.266
   },
   {
    "text": "the",
    "start": 91,
    "end": 94,
-   "start_s": 4.6785,
-   "end_s": 4.731
+   "start_s": 7.336,
+   "end_s": 7.5934
   },
   {
    "text": "library",
    "start": 95,
    "end": 102,
-   "start_s": 4.731,
-   "end_s": 4.991
+   "start_s": 7.6634,
+   "end_s": 8.2961
   },
   {
    "text": "has",
    "start": 103,
    "end": 106,
-   "start_s": 4.991,
-   "end_s": 5.071
+   "start_s": 8.3661,
+   "end_s": 8.8595
   },
   {
    "text": "been",
    "start": 107,
    "end": 111,
-   "start_s": 5.071,
-   "end_s": 5.166
+   "start_s": 8.9295,
+   "end_s": 9.3473
   },
   {
    "text": "out",
    "start": 112,
    "end": 115,
-   "start_s": 5.166,
-   "end_s": 5.2685
+   "start_s": 9.4172,
+   "end_s": 9.7461
   },
   {
    "text": "for",
    "start": 116,
    "end": 119,
-   "start_s": 5.2685,
-   "end_s": 5.356
+   "start_s": 9.8161,
+   "end_s": 10.3371
   },
   {
    "text": "a",
    "start": 120,
    "end": 121,
-   "start_s": 5.356,
-   "end_s": 5.391
+   "start_s": 10.4071,
+   "end_s": 10.627
   },
   {
    "text": "week",
    "start": 122,
    "end": 126,
-   "start_s": 5.391,
-   "end_s": 7.2298
+   "start_s": 10.697,
+   "end_s": 11.1092
   },
   {
    "text": "Can",
    "start": 140,
    "end": 143,
-   "start_s": 8.3075,
-   "end_s": 8.4025
+   "start_s": 11.7093,
+   "end_s": 12.1071
   },
   {
    "text": "I",
    "start": 144,
    "end": 145,
-   "start_s": 8.4025,
-   "end_s": 8.4575
+   "start_s": 12.1771,
+   "end_s": 12.353
   },
   {
    "text": "get",
    "start": 146,
    "end": 149,
-   "start_s": 8.4575,
-   "end_s": 8.5575
+   "start_s": 12.423,
+   "end_s": 12.6996
   },
   {
    "text": "a",
    "start": 150,
    "end": 151,
-   "start_s": 8.5575,
-   "end_s": 8.5875
+   "start_s": 12.7696,
+   "end_s": 12.9424
   },
   {
    "text": "callback",
    "start": 152,
    "end": 160,
-   "start_s": 8.5875,
-   "end_s": 8.8525
+   "start_s": 13.0124,
+   "end_s": 13.6096
   },
   {
    "text": "number",
    "start": 161,
    "end": 167,
-   "start_s": 8.8525,
-   "end_s": 9.025
+   "start_s": 13.6796,
+   "end_s": 14.1005
   },
   {
    "text": "in",
    "start": 168,
    "end": 170,
-   "start_s": 9.025,
-   "end_s": 9.1025
+   "start_s": 14.1705,
+   "end_s": 14.4298
   },
   {
    "text": "case",
    "start": 171,
    "end": 175,
-   "start_s": 9.1025,
-   "end_s": 9.2675
+   "start_s": 14.4998,
+   "end_s": 14.9036
   },
   {
    "text": "the",
    "start": 176,
    "end": 179,
-   "start_s": 9.2675,
-   "end_s": 9.315
+   "start_s": 14.9736,
+   "end_s": 15.192
   },
   {
    "text": "crew",
    "start": 180,
    "end": 184,
-   "start_s": 9.315,
-   "end_s": 9.4325
+   "start_s": 15.262,
+   "end_s": 15.6329
   },
   {
    "text": "has",
    "start": 185,
    "end": 188,
-   "start_s": 9.4325,
-   "end_s": 9.5275
+   "start_s": 15.7029,
+   "end_s": 16.1066
   },
   {
    "text": "questions",
    "start": 189,
    "end": 198,
-   "start_s": 9.5275,
-   "end_s": 11.5597
+   "start_s": 16.1766,
+   "end_s": 16.8431
   },
   {
    "text": "Sure",
    "start": 208,
    "end": 212,
-   "start_s": 12.6565,
-   "end_s": 13.0765
+   "start_s": 17.4431,
+   "end_s": 17.9771
   },
   {
    "text": "my",
    "start": 214,
    "end": 216,
-   "start_s": 13.0765,
-   "end_s": 13.164
+   "start_s": 18.2271,
+   "end_s": 18.5121
   },
   {
    "text": "personal",
    "start": 217,
    "end": 225,
-   "start_s": 13.164,
-   "end_s": 13.4165
+   "start_s": 18.5821,
+   "end_s": 19.185
   },
   {
    "text": "phone",
    "start": 226,
    "end": 231,
-   "start_s": 13.4165,
-   "end_s": 13.549
+   "start_s": 19.255,
+   "end_s": 19.8084
   },
   {
    "text": "number",
    "start": 232,
    "end": 238,
-   "start_s": 13.549,
-   "end_s": 13.7215
+   "start_s": 19.8784,
+   "end_s": 20.4054
   },
   {
    "text": "is",
    "start": 239,
    "end": 241,
-   "start_s": 13.7215,
-   "end_s": 13.7915
+   "start_s": 20.4754,
+   "end_s": 20.8704
   },
   {
    "text": "609-555-0173",
    "start": 242,
    "end": 254,
-   "start_s": 13.7915,
-   "end_s": 18.9217
+   "start_s": 20.9404,
+   "end_s": 24.849
   },
   {
    "text": "Thank",
    "start": 268,
    "end": 273,
-   "start_s": 19.9655,
-   "end_s": 20.1005
+   "start_s": 25.449,
+   "end_s": 25.8805
   },
   {
    "text": "you",
    "start": 274,
    "end": 277,
-   "start_s": 20.1005,
-   "end_s": 20.658
+   "start_s": 25.9505,
+   "end_s": 26.2523
   },
   {
    "text": "A",
    "start": 279,
    "end": 280,
-   "start_s": 20.658,
-   "end_s": 20.703
+   "start_s": 26.7022,
+   "end_s": 26.875
   },
   {
    "text": "crew",
    "start": 281,
    "end": 285,
-   "start_s": 20.703,
-   "end_s": 20.818
+   "start_s": 26.945,
+   "end_s": 27.3159
   },
   {
    "text": "will",
    "start": 286,
    "end": 290,
-   "start_s": 20.818,
-   "end_s": 20.9055
+   "start_s": 27.3859,
+   "end_s": 27.7087
   },
   {
    "text": "check",
    "start": 291,
    "end": 296,
-   "start_s": 20.9055,
-   "end_s": 21.0455
+   "start_s": 27.7787,
+   "end_s": 28.1848
   },
   {
    "text": "the",
    "start": 297,
    "end": 300,
-   "start_s": 21.0455,
-   "end_s": 21.098
+   "start_s": 28.2548,
+   "end_s": 28.4731
   },
   {
    "text": "light",
    "start": 301,
    "end": 306,
-   "start_s": 21.098,
-   "end_s": 21.223
+   "start_s": 28.5431,
+   "end_s": 28.839
   },
   {
    "text": "tomorrow",
    "start": 307,
    "end": 315,
-   "start_s": 21.223,
-   "end_s": 21.4455
+   "start_s": 28.909,
+   "end_s": 29.418
   },
   {
    "text": "morning",
    "start": 316,
    "end": 323,
-   "start_s": 21.4455,
-   "end_s": 23.4883
+   "start_s": 29.488,
+   "end_s": 29.9262
   }
  ]
 }

@@ -1,17 +1,19 @@
-"""Generate a synthetic recording and its word alignment from a synthetic call transcript (Windows only).
+"""Generate synthetic recordings with exact word timings (Windows only), for demos, tests and evaluation.
 
     python -m app.audio.synth data/audio/synthetic_records/record_701.txt [more records ...]
 
-Each body line has the form ``Speaker: utterance``. Every utterance is spoken with the built-in Windows
-speech synthesizer (System.Speech, offline, no cost), Dispatcher lines in one voice and everyone else in
-another; speaker labels are not spoken. The synthesizer reports where each word starts in the audio, so
-the alignment is exact rather than recognised. A word is taken to end where the next word starts (or,
-for the last word of a line, 0.1 s after the line's last audible sample), which errs toward covering the pause after it: redaction can run slightly
-long, never short.
+Each body line has the form ``Speaker: utterance``. Every word is spoken **separately** by the built-in
+Windows speech synthesizer (System.Speech: offline, no cost), trimmed to its audible samples and placed at
+a known offset. A word's time range is therefore exact by construction: all of its sound lies inside the
+range and nothing else does. (An earlier version read word times from the synthesizer's progress events;
+those were found to run up to ~1.2 s ahead of the audio, see docs/audio_redaction/baseline.md.)
 
-The recording is written to the record's ``Audio File`` header path (relative to the dataset folder) as
-8 kHz 16-bit mono PCM, telephone quality, with ``<stem>.alignment.json`` beside it. Both are committed
-so the rest of the system (and the tests) never need the synthesizer.
+Speaker labels are not spoken. Dispatcher lines use one voice and everyone else another. Options support
+the evaluation set: per-line speaking rate, pause scaling, deterministic background noise at a given SNR,
+and stereo with each speaker on their own channel.
+
+Output: 16-bit PCM WAV (8 kHz by default, telephone quality) at the record's ``Audio File`` path, with
+``<stem>.alignment.json`` beside it. Generated files are committed so nothing else needs the synthesizer.
 """
 
 from __future__ import annotations
@@ -19,22 +21,28 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import re
 import subprocess
 import tempfile
 import wave
 from array import array
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.audio.alignment import AlignedWord, AudioAlignment, sha256_bytes
-from app.data_loader import load_record, read_text
+from app.audio.alignment import AlignedWord, AudioAlignment, alignment_path_for, sha256_bytes
+from app.data_loader import load_record
 
 SAMPLE_RATE = 8000
-LINE_GAP_S = 0.35
-SILENCE_THRESHOLD = 300  # of 32767
-TAIL_MARGIN_S = 0.1
 VOICES = {"dispatcher": "Microsoft David Desktop"}
 DEFAULT_VOICE = "Microsoft Zira Desktop"
-ALIGNER = "windows-system-speech synthesis (word start times reported by the synthesizer; word end = next word start or end of sound)"
+SILENCE_THRESHOLD = 200  # of 32767
+WORD_GAP_S = 0.07
+COMMA_GAP_S = 0.25
+SENTENCE_GAP_S = 0.45
+LINE_GAP_S = 0.6
+LEAD_IN_S = 0.3
+ALIGNER = "windows-system-speech per-word synthesis (exact word boundaries by construction)"
+EDGE_PUNCTUATION = ".,;:!?\"'()[]"
 
 PS_SCRIPT = r"""
 param([string]$InPath, [string]$OutDir)
@@ -44,104 +52,185 @@ Add-Type -AssemblyName System.Speech
 $items = Get-Content -Raw -Encoding UTF8 $InPath | ConvertFrom-Json
 $fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(__RATE__, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
 $installed = @((New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name })
-$result = New-Object System.Collections.ArrayList
+$synths = @{}
 for ($i = 0; $i -lt $items.Count; $i++) {
-  $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-  if ($installed -contains $items[$i].voice) { $s.SelectVoice($items[$i].voice) }
-  $wav = Join-Path $OutDir ("line_{0}.wav" -f $i)
-  $s.SetOutputToWaveFile($wav, $fmt)
-  $events = New-Object System.Collections.ArrayList
-  $s.add_SpeakProgress({ param($o, $e) [void]$events.Add(@{ pos = $e.CharacterPosition; count = $e.CharacterCount; ms = $e.AudioPosition.TotalMilliseconds; text = $e.Text }) })
-  $s.Speak($items[$i].text)
-  $voice = $s.Voice.Name
-  $s.Dispose()
-  [void]$result.Add(@{ wav = $wav; voice = $voice; events = $events.ToArray() })
+  $key = "$($items[$i].voice)|$($items[$i].rate)"
+  if (-not $synths.ContainsKey($key)) {
+    $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+    if ($installed -contains $items[$i].voice) { $s.SelectVoice($items[$i].voice) }
+    $s.Rate = [int]$items[$i].rate
+    $synths[$key] = $s
+  }
+  $s = $synths[$key]
+  $s.SetOutputToWaveFile((Join-Path $OutDir ("w_{0}.wav" -f $i)), $fmt)
+  $s.Speak([string]$items[$i].text)
+  $s.SetOutputToNull()
 }
-ConvertTo-Json -InputObject $result.ToArray() -Depth 6 | Set-Content -Encoding UTF8 (Join-Path $OutDir 'events.json')
+foreach ($s in $synths.Values) { $s.Dispose() }
 """
 
 
-def last_audible(pcm: bytes) -> int:
-    """Frame index just past the last sample above the silence threshold, plus a safety margin.
-
-    The synthesizer pads each utterance with silence; the last word of a line ends where the sound ends.
-    """
-    samples = array("h")
-    samples.frombytes(pcm)
-    last = max((i for i, v in enumerate(samples) if abs(v) > SILENCE_THRESHOLD), default=len(samples) - 1)
-    return min(len(samples), last + 1 + int(TAIL_MARGIN_S * SAMPLE_RATE))
+@dataclass
+class ScriptLine:
+    speaker: str
+    text: str
+    rate: int = 0  # System.Speech rate, -10 (slow) .. 10 (fast)
+    pause_scale: float = 1.0  # multiplies the gaps after this line's words
 
 
-def utterances(body: str) -> list[tuple[int, str, str]]:
-    """(offset of the utterance in the body, speaker, utterance) for each non-empty line."""
-    out, offset = [], 0
+@dataclass
+class RenderOptions:
+    sample_rate: int = SAMPLE_RATE
+    noise_snr_db: float | None = None  # white noise relative to speech RMS; None = clean
+    noise_seed: int = 0
+    stereo: bool = False  # dispatcher on the left channel, everyone else on the right
+
+
+@dataclass
+class Rendered:
+    body: str
+    wav: bytes
+    words: list[AlignedWord]
+    duration_s: float
+    speakers: list[str] = field(default_factory=list)
+
+
+def body_of(lines: list[ScriptLine]) -> str:
+    return "\n".join(f"{line.speaker}: {line.text}" for line in lines)
+
+
+def parse_body(body: str) -> list[ScriptLine]:
+    lines = []
     for line in body.split("\n"):
         speaker, sep, rest = line.partition(": ")
         if line.strip():
             if not sep:
                 raise ValueError(f"line is not 'Speaker: utterance': {line!r}")
-            out.append((offset + len(speaker) + len(sep), speaker.strip(), rest))
-        offset += len(line) + 1
+            lines.append(ScriptLine(speaker.strip(), rest))
+    return lines
+
+
+def tokens(text: str) -> list[tuple[int, int, str]]:
+    """(start, end, trailing punctuation) for each word; edge punctuation is not part of the word span."""
+    out = []
+    for m in re.finditer(r"\S+", text):
+        start, end = m.start(), m.end()
+        while start < end and text[start] in EDGE_PUNCTUATION:
+            start += 1
+        trail = ""
+        while end > start and text[end - 1] in EDGE_PUNCTUATION:
+            trail = text[end - 1] + trail
+            end -= 1
+        if end > start:
+            out.append((start, end, trail))
     return out
 
 
-def synthesize(record_path: Path) -> tuple[Path, Path]:
+def _speak_all(items: list[dict], rate: int, tmpdir: Path) -> list[array]:
+    (tmpdir / "in.json").write_text(json.dumps(items), encoding="utf-8")
+    (tmpdir / "synth.ps1").write_text(PS_SCRIPT.replace("__RATE__", str(rate)), encoding="utf-8-sig")
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
+                    str(tmpdir / "synth.ps1"), str(tmpdir / "in.json"), str(tmpdir)], check=True)
+    out = []
+    for i in range(len(items)):
+        with wave.open(str(tmpdir / f"w_{i}.wav"), "rb") as w:
+            assert (w.getframerate(), w.getsampwidth(), w.getnchannels()) == (rate, 2, 1)
+            a = array("h")
+            a.frombytes(w.readframes(w.getnframes()))
+        out.append(a)
+    return out
+
+
+def _trim(samples: array) -> array:
+    loud = [i for i, v in enumerate(samples) if abs(v) > SILENCE_THRESHOLD]
+    return samples[loud[0] : loud[-1] + 1] if loud else array("h")
+
+
+def render(lines: list[ScriptLine], options: RenderOptions | None = None) -> Rendered:
+    """Speak every word separately and assemble the recording; word ranges index ``body_of(lines)``."""
+    options = options or RenderOptions()
+    rate = options.sample_rate
+    body = body_of(lines)
+    plan = []  # (line index, body start, body end, trailing punctuation)
+    offset = 0
+    for li, line in enumerate(lines):
+        utter = offset + len(line.speaker) + 2
+        plan += [(li, utter + s, utter + e, trail) for s, e, trail in tokens(line.text)]
+        offset += len(line.speaker) + 2 + len(line.text) + 1
+    items = [{"text": body[s:e], "voice": VOICES.get(lines[li].speaker.lower(), DEFAULT_VOICE), "rate": lines[li].rate}
+             for li, s, e, _ in plan]
+    with tempfile.TemporaryDirectory() as tmp:
+        clips = [_trim(c) for c in _speak_all(items, rate, Path(tmp))]
+
+    words, placed = [], []  # placed: (start frame, clip, channel)
+    cursor = int(LEAD_IN_S * rate)
+    for k, ((li, s, e, trail), clip) in enumerate(zip(plan, clips)):
+        if not clip:
+            raise RuntimeError(f"the synthesizer produced no audible sound for {body[s:e]!r}")
+        channel = 0 if lines[li].speaker.lower() == "dispatcher" else 1
+        placed.append((cursor, clip, channel))
+        words.append(AlignedWord(text=body[s:e], start=s, end=e, start_s=round(cursor / rate, 4),
+                                 end_s=round((cursor + len(clip)) / rate, 4)))
+        last_in_line = k + 1 == len(plan) or plan[k + 1][0] != li
+        gap = (LINE_GAP_S if last_in_line
+               else SENTENCE_GAP_S if any(c in trail for c in ".?!") else COMMA_GAP_S if trail else WORD_GAP_S)
+        cursor += len(clip) + int(gap * lines[li].pause_scale * rate)
+    total = cursor + int(LEAD_IN_S * rate)
+    left = array("h", [0]) * total
+    right = array("h", [0]) * total
+    for start, clip, channel in placed:
+        target = right if (options.stereo and channel == 1) else left
+        target[start : start + len(clip)] = clip
+    channels = [left, right] if options.stereo else [left]
+    if options.noise_snr_db is not None:
+        channels = _add_noise(channels, words, rate, options)
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as w:
+        w.setnchannels(len(channels))
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        if len(channels) == 2:
+            frames = array("h", [0]) * (2 * total)
+            frames[0::2], frames[1::2] = channels
+            w.writeframes(frames.tobytes())
+        else:
+            w.writeframes(channels[0].tobytes())
+    return Rendered(body=body, wav=buffer.getvalue(), words=words, duration_s=round(total / rate, 4),
+                    speakers=sorted({line.speaker for line in lines}))
+
+
+def _add_noise(channels: list[array], words, rate: int, options: RenderOptions) -> list[array]:
+    """Deterministic white noise at ``noise_snr_db`` below the RMS of the speech (measured inside word ranges)."""
+    import numpy as np
+
+    rng = np.random.default_rng(options.noise_seed)
+    signals = [np.frombuffer(c.tobytes(), dtype="<i2").astype(np.float64) for c in channels]
+    speech = np.concatenate([s[int(w.start_s * rate) : int(w.end_s * rate)] for s in signals for w in words])
+    speech_rms = float(np.sqrt(np.mean(speech[np.abs(speech) > 0] ** 2)))
+    noise_rms = speech_rms / (10 ** (options.noise_snr_db / 20))
+    return [array("h", np.clip(np.round(s + rng.normal(0, noise_rms, len(s))), -32768, 32767).astype("<i2").tobytes())
+            for s in signals]
+
+
+def alignment_for(record_id: str, audio_name: str, rendered: Rendered, sample_rate: int = SAMPLE_RATE) -> AudioAlignment:
+    return AudioAlignment(record_id=record_id, audio_file=audio_name, audio_sha256=sha256_bytes(rendered.wav),
+                          transcript_sha256=sha256_bytes(rendered.body.encode("utf-8")), sample_rate=sample_rate,
+                          duration_s=rendered.duration_s, aligner=ALIGNER, words=rendered.words)
+
+
+def synthesize(record_path: Path, options: RenderOptions | None = None) -> tuple[Path, Path]:
     record = load_record(record_path)
     if not record.audio_file:
         raise ValueError(f"{record_path}: no 'Audio File' header")
-    body = record.text
-    lines = utterances(body)
-    with tempfile.TemporaryDirectory() as tmp:
-        tmpdir = Path(tmp)
-        (tmpdir / "in.json").write_text(json.dumps([{"text": text, "voice": VOICES.get(speaker.lower(), DEFAULT_VOICE)}
-                                                    for _, speaker, text in lines]), encoding="utf-8")
-        (tmpdir / "synth.ps1").write_text(PS_SCRIPT.replace("__RATE__", str(SAMPLE_RATE)), encoding="utf-8-sig")
-        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
-                        str(tmpdir / "synth.ps1"), str(tmpdir / "in.json"), str(tmpdir)], check=True)
-        results = json.loads(read_text(tmpdir / "events.json"))
-        results = results if isinstance(results, list) else [results]
-
-        frames, words, cursor = bytearray(), [], 0  # cursor in frames
-        gap = bytes(2 * int(LINE_GAP_S * SAMPLE_RATE))
-        if len(results) != len(lines):
-            raise RuntimeError(f"synthesizer returned {len(results)} line(s) for {len(lines)} utterance(s)")
-        for (offset, _, text), res in zip(lines, results):
-            with wave.open(res["wav"], "rb") as w:
-                assert (w.getframerate(), w.getsampwidth(), w.getnchannels()) == (SAMPLE_RATE, 2, 1)
-                line_frames = w.readframes(w.getnframes())
-            n = len(line_frames) // 2
-            events = res["events"] if isinstance(res["events"], list) else [res["events"]]
-            starts: dict[int, tuple[int, float]] = {}
-            for e in events:  # a word read in several parts (e.g. a phone number) reports several times; keep the first
-                pos, count = int(e["pos"]), int(e["count"])
-                if text[pos : pos + count] != e["text"]:
-                    raise RuntimeError(f"synthesizer reported {e['text']!r} at {pos} but the utterance has {text[pos:pos + count]!r}")
-                starts.setdefault(pos, (count, float(e["ms"]) / 1000))
-            ordered = sorted(starts.items())
-            line_start_s, line_end_s = cursor / SAMPLE_RATE, (cursor + last_audible(line_frames)) / SAMPLE_RATE
-            for k, (pos, (count, t)) in enumerate(ordered):
-                end_s = line_start_s + ordered[k + 1][1][1] if k + 1 < len(ordered) else line_end_s
-                start = offset + pos
-                words.append(AlignedWord(text=body[start : start + count], start=start, end=start + count,
-                                         start_s=round(line_start_s + t, 4), end_s=round(end_s, 4)))
-            frames += line_frames + gap
-            cursor += n + len(gap) // 2
-
-    buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SAMPLE_RATE)
-        w.writeframes(bytes(frames))
-    audio = buffer.getvalue()
+    rendered = render(parse_body(record.text), options)
+    if rendered.body != record.text:
+        raise ValueError(f"{record_path}: the body is not in 'Speaker: utterance' form, one line per utterance")
     audio_path = record_path.parent.parent / record.audio_file
     audio_path.parent.mkdir(parents=True, exist_ok=True)
-    audio_path.write_bytes(audio)
-    alignment = AudioAlignment(record_id=record.record_id, audio_file=audio_path.name, audio_sha256=sha256_bytes(audio),
-                               transcript_sha256=sha256_bytes(body.encode("utf-8")), sample_rate=SAMPLE_RATE,
-                               duration_s=round(cursor / SAMPLE_RATE, 4), aligner=ALIGNER, words=words)
-    alignment_path = audio_path.with_name(audio_path.stem + ".alignment.json")
-    alignment_path.write_text(alignment.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    audio_path.write_bytes(rendered.wav)
+    alignment_path = alignment_path_for(audio_path)
+    alignment_path.write_text(alignment_for(record.record_id, audio_path.name, rendered).model_dump_json(indent=1) + "\n",
+                              encoding="utf-8")
     return audio_path, alignment_path
 
 
