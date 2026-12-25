@@ -18,6 +18,7 @@ No status is based on reading the code alone.
 | A5 Four-agent integration | PASS | `tests/test_audio_agents.py`: 4 passed. Full suite: 391 passed, 0 failed. Real end-to-end CPU run: `evidence/a5_end_to_end_cpu_run.txt` |
 | A6 Human review and muting | PASS | `tests/test_audio_redaction.py`: 23 passed, including 2 Streamlit `AppTest` runs of the real app. Full suite: 392 passed, 0 failed |
 | A7 Audio QA and evaluation | PASS | 3-model run on 10 cases (`evaluation/results.json`, `evaluation/evaluation.md`, narrative `evaluation.md`). `tests/test_audio_evaluate.py`: 23 passed. Full suite: 417 passed, 0 failed. Notebook re-executed locally: `evidence/notebook_local_cpu_run_a7.txt`. GPU: BLOCKED (user) |
+| A8 Regression and pull request | PASS (regression, docs) / BLOCKED (draft PR: no `gh` CLI or token here) | `evidence/a8_regression.txt`: 417 passed, 0 failed, 0 skipped, by area; audio suite without extras 101 passed, 2 skipped; text evaluation identical to committed results on all 44 runs. Branch pushed; the PR must be opened from the compare page |
 
 ## A1: Audio ingestion
 
@@ -279,3 +280,44 @@ No status is based on reading the code alone.
   unshifted PII interval in full. The reasoning is in `evaluation.md`.
 - **Known gap:** a uniform timestamp shift is not detected by the quality checks. It is documented,
   with a possible boundary-energy check for the future.
+
+## A8: Regression and pull request
+
+- **Regression by area** (`evidence/a8_regression.txt`; the counts add up to the full suite):
+
+  | Area | Result |
+  |---|---|
+  | Audio (new) | 103 passed |
+  | Text redaction | 27 passed |
+  | MCP and tool service | 22 passed |
+  | Policy retrieval | 79 passed |
+  | Multi-agent orchestration | 43 passed |
+  | ToT | 21 passed |
+  | Safety and authorization | 63 passed |
+  | Other | 59 passed |
+  | **Full suite** | **417 passed, 0 failed, 0 skipped** |
+
+- **Without the optional audio extras:** with faster-whisper, ctranslate2 and av blocked, which
+  simulates a CI install without them, the audio tests give 101 passed and 2 skipped (the
+  real-model tests).
+- **Text behaviour is unchanged.** `python -m app.evaluation.run --tag a8check` reproduced the
+  committed Milestone 6 metrics and all 44 run records exactly, apart from timing fields:
+  precision 1.000, recall 0.895, end-to-end 22/22, safety 16/16, ToT activation 7/0/0/14. The
+  temporary output files were deleted afterwards.
+- **Not executed:**
+  - the Colab GPU run, which needs the user;
+  - GitHub Actions CI on this branch: `main` has no CI workflow, and the setup branch
+    `chore/ai-dev-workflow` is not merged.
+- **Line endings:** four existing files (`app/mcp_server.py`, `app/review/report.py`,
+  `app/review/session.py`, `app/review_app.py`) had been committed with CRLF on this branch, which
+  turned their diffs into whole-file rewrites. They were converted back to LF to match `main`, so
+  the PR diff shows only real changes.
+- **Documentation:**
+  - `README.md`: capability table, architecture note, audio section, test count, data table,
+    layout and limitations;
+  - `docs/audio_redaction/README.md`: pipeline, safety rules, run and Colab steps, limitations;
+  - `requirements-audio.txt`: no longer claims GPU verification.
+- **Draft PR: BLOCKED.** The `gh` CLI is not installed and there is no GitHub token here. The
+  branch is pushed; open the draft PR from
+  `https://github.com/yetish-tekavi/public-records-agent/compare/main...feature/audio-redaction-colab?expand=1`
+  using the prepared description.
