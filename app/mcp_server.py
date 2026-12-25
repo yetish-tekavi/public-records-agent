@@ -81,7 +81,9 @@ def detect_pii(
     """Identify candidate sensitive information with Microsoft Presidio.
 
     Provide exactly one of text or record_id. Returns findings with category, exact text span,
-    character offsets, and detector confidence. Findings are candidates, not decisions.
+    character offsets, and detector confidence. Findings are candidates, not decisions. For
+    audio_transcript records, a deterministic rule also reports phone numbers spoken digit by digit
+    (for example "six oh nine ..."); its scores are fixed rule scores, not probabilities.
     """
     return _call("detect_pii", {"text": text, "record_id": record_id})
 

@@ -15,6 +15,7 @@ No status is based on reading the code alone.
 | A2 Transcription | PASS | `tests/test_audio_transcription.py`: 8 passed, 7 with a mocked backend and 1 real `small.en` CPU run on `record_701.wav` |
 | A3 Colab integration | PASS (CPU) / BLOCKED (GPU) | Every notebook cell was executed locally on CPU (`evidence/notebook_local_cpu_run.txt`): transcription, artifacts, resume after restart, and import back. `tests/test_audio_pipeline.py`: 8 passed. `tests/test_audio_notebook.py`: 3 passed. **A Colab GPU run needs the user**; see below |
 | A4 Spoken PII and alignment | PASS | `tests/test_audio_spoken.py`: 24 passed. Full suite: 387 passed, 0 failed |
+| A5 Four-agent integration | PASS | `tests/test_audio_agents.py`: 4 passed. Full suite: 391 passed, 0 failed. Real end-to-end CPU run: `evidence/a5_end_to_end_cpu_run.txt` |
 
 ## A1: Audio ingestion
 
@@ -148,3 +149,41 @@ No status is based on reading the code alone.
   - overlapping intervals merged and muted on both stereo channels;
   - the acceptance check over records 701 and 702: every approved finding is bounded or flagged.
 - **Not yet tested here:** noise on real recognizer output. A7 measures that on rendered noisy audio.
+
+## A5: Four-agent integration
+
+- **No new agent and no new workflow node.** Recognizer transcripts are ordinary records of type
+  `audio_transcript`. They pass through the same LangGraph graph: Orchestrator, then Record
+  Analysis, Policy Research, evidence merge, Compliance & QA, the evidence decision, and finally
+  ToT or the standard path.
+- **The one change is in the `detect_pii` tool (`ToolService`).** For `audio_transcript` records it
+  adds the deterministic spoken-digit rule from A4 after the existing detector. The result's
+  `detector` field names both.
+  - Free text and all other record types are unchanged. A test asserts that `detect_pii` returns
+    exactly what the detector returns, for every Milestone 4 and `call_transcript` record.
+  - The MCP tool description says so. Because the MCP server wraps the same `ToolService`, the rule
+    also applies over MCP.
+  - The agents themselves remain rule-based, as before; no LLM was added.
+- **Policy decides, not the speech model.**
+  - With retrieved evidence, the recommendation cites the retrieved exemption 20 text, and still
+    requires human approval.
+  - With no retrieved evidence, the workflow makes its one targeted retry, then returns
+    `HUMAN_REVIEW_REQUIRED` with no citations (test
+    `test_spoken_pii_without_policy_evidence_goes_to_a_human`).
+- **ToT stays selective.** It ran only when QA reported AMBIGUOUS or CONFLICTING evidence, which
+  happened in none of the audio cases.
+- **The audio is linked to the review.** The review session attaches the imported recording and its
+  recognizer alignment. Each finding shows alignment quality and its interval, finalization stays
+  blocked until a human decides, and after approval both the text and audio derivatives are
+  written.
+- **Real end-to-end run on CPU, recorded** (`evidence/a5_end_to_end_cpu_run.txt`):
+  - `small.en` int8 transcribed `record_701.wav` in 13.8 s.
+  - The recording was imported.
+  - Real Presidio found `609-555-0173` (score 0.75).
+  - Real hybrid retrieval and the four agents recommended REDACT, citing OPRA exemption 20, in
+    1.8 s. QA was CLEAR and ToT did not run.
+  - The proposed interval, 20.49–24.95 s, quality GOOD, covers the exact spoken range of
+    20.94–24.85 s.
+  - Finalization was blocked pending review.
+- **Limitation:** the recognizer does not output speaker labels, so imported transcripts have no
+  `Dispatcher:` / `Caller:` prefixes. Diarization was out of scope.
