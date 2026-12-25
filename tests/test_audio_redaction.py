@@ -231,7 +231,8 @@ def test_finalization_writes_matching_text_and_audio_derivatives(audio_session, 
     assert applied.start_frame <= word.start_s * rate and applied.end_frame >= word.end_s * rate
     assert after[: applied.start_frame] == before[: applied.start_frame]
     assert after[applied.end_frame :] == before[applied.end_frame :]
-    assert applied.finding_ids == [phone.finding_id]
+    assert set(after[applied.start_frame : applied.end_frame]) == {0}  # muted
+    assert result.audio_redaction.mode == "silence" and applied.finding_ids == [phone.finding_id]
 
     finalized = session.events[-1]
     assert finalized.action == "FINALIZED" and finalized.payload["audio_derivative_sha256"] == result.audio_derivative_sha256
@@ -239,6 +240,9 @@ def test_finalization_writes_matching_text_and_audio_derivatives(audio_session, 
     report = build_audit_report(session)
     assert report["source"]["audio_sha256"] == session.audio.audio_sha256
     assert report["finalization"]["audio_derivative_sha256"] == result.audio_derivative_sha256
+    audio_review = report["audio_review"]
+    assert audio_review["alignment"]["exact"] is True and audio_review["current_plan"]["unresolved"] == []
+    assert {f["finding_id"]: f["alignment_quality"] for f in audio_review["findings"]}[phone.finding_id] == "GOOD"
 
 
 def test_reviewer_redaction_of_unspoken_text_blocks_finalization(audio_session, isolated_outputs):
@@ -322,5 +326,49 @@ def test_reviewer_app_plays_original_and_redacted_recordings(audio_session, isol
     assert not at.exception
     assert at.session_state["session"].finalized
     text = "\n".join(str(m.value) for m in at.markdown)
-    assert "**Redacted recording**" in text and "1 interval(s) replaced with a tone" in text
+    assert "**Redacted recording**" in text and "1 interval(s) muted on every channel" in text
     assert len(at.get("audio")) == 2
+
+
+def test_reviewer_app_audio_review_preview_and_interval_editor(audio_session, isolated_outputs):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    from tests.test_audio_spoken import degrade
+
+    session = audio_session("OPRA-TEST-701")
+    phone = next(it.finding for it in session.items if it.finding.category.value == "PHONE_NUMBER")
+    session.approve(phone.finding_id, "UI Reviewer")
+    degrade(session, phone.finding_id, "missing")  # recognizer lost the number's timestamps
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "review_app.py"), default_timeout=60)
+    at.session_state["session"] = session
+    at.session_state["reviewer"] = "UI Reviewer"
+    at.run()
+    assert not at.exception
+    text = "\n".join(str(m.value) for m in [*at.markdown, *at.caption, *at.header])
+    assert "Audio review" in text and "Proposed mute intervals" in text
+    assert "set the audio interval manually" in text  # explicit flag, no invented interval
+    plan = next(d.value for d in at.dataframe if "will mute" in d.value.columns)
+    row = plan[plan["finding"] == phone.finding_id].iloc[0]
+    assert row["will mute"] == "—" and row["alignment"].endswith("missing") and row["source"] == "needs reviewer"
+
+    # Preview renders in memory only: no file, no event.
+    events = len(at.session_state["session"].events)
+    at.button(key="preview-audio").click().run()
+    assert "**Preview: not authorized and not saved.**" in "\n".join(str(m.value) for m in at.markdown)
+    assert len(at.session_state["session"].events) == events and not list(isolated_outputs.glob("**/*.wav"))
+
+    at.selectbox(key="iv-target").select(phone.finding_id).run()
+    at.number_input(key=f"iv-start-{phone.finding_id}").set_value(20.8).run()
+    at.number_input(key=f"iv-end-{phone.finding_id}").set_value(24.95).run()
+    at.text_input(key=f"iv-reason-{phone.finding_id}").input("listened to the recording").run()
+    at.button(key="iv-set").click().run()
+    assert not at.exception
+    updated = at.session_state["session"]
+    assert updated.events[-1].action == "AUDIO_INTERVAL_SET" and updated.events[-1].actor == "UI Reviewer"
+    assert [(i.start_s, i.end_s) for i in updated.audio_intervals()] == [(20.8, 24.95)]
+    view = next(v for v in updated.audio_findings() if v.finding_id == phone.finding_id)
+    assert view.interval == (20.8, 24.95) and view.interval_source == "reviewer"
+    # Finalization still requires every finding to be decided and explicit authorization.
+    at.button(key="finalize").click().run()
+    assert not at.session_state["session"].finalized

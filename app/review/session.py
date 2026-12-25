@@ -57,7 +57,7 @@ EventAction = Literal[
     "ESCALATION_ACKNOWLEDGED", "MANUAL_REDACTION_PROPOSED", "MANUAL_REDACTION_CONFIRMED", "MANUAL_REDACTION_WITHDRAWN",
     "FINALIZATION_BLOCKED", "FINALIZED", "AUDIO_INTERVAL_SET",
 ]
-AUDIO_MODE = "tone"  # how planned intervals are replaced in the derivative recording
+AUDIO_MODE = "silence"  # planned intervals are muted (zeroed) on every channel; "tone" remains available in redact_audio
 
 
 class ManualRedaction(BaseModel):
@@ -584,7 +584,7 @@ class ReviewSession(BaseModel):
         for state in self.states():
             f = self.item(state.finding_id).finding
             views.append(self._view(state.finding_id, f.category.value, state.status.value,
-                                    [f"{r.citation} ({r.source_document})" for r in state.recommendation.policy_references], overrides, source))
+                                    [f"{r.citation} | {r.source_url} ({r.chunk_id})" for r in state.recommendation.policy_references], overrides, source))
         for m in self.manual_redactions():
             if m.status != "WITHDRAWN":
                 views.append(self._view(m.manual_id, m.category, f"REVIEWER_{m.status}", [], overrides, source))
