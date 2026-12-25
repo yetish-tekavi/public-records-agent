@@ -155,6 +155,9 @@ def spans_to_intervals(alignment: AudioAlignment, spans, transcript: str,
 MIN_WORD_PROBABILITY = 0.5  # below this the recognizer itself was unsure of the word
 MAX_SECONDS_PER_CHAR = 0.6  # a word lasting longer than 0.5 s + 0.6 s per spoken character is implausible
 MIN_WORD_SECONDS = 0.03
+# A recognizer transcript in which more than this share of words fall below MIN_WORD_PROBABILITY is treated
+# as unreliable as a whole: PII may have been misheard and never detected, so a person must listen to it.
+MAX_LOW_PROBABILITY_SHARE = 0.25
 
 
 class SpanAlignment(BaseModel):
@@ -198,3 +201,17 @@ def assess_span(alignment: AudioAlignment, start: int, end: int, transcript: str
                 reasons.append(f"{w.text!r} lasts {duration:.3f} s, implausibly short")
     return SpanAlignment(char_start=start, char_end=end, quality="UNCERTAIN" if reasons else "GOOD", interval=interval,
                          reasons=reasons)
+
+
+def transcript_reliability(alignment: AudioAlignment) -> list[str]:
+    """Reasons the whole recognizer transcript is unreliable (empty for exact timings or a confident transcript)."""
+    if alignment.exact:
+        return []
+    probabilities = [w.probability for w in alignment.words if w.probability is not None]
+    if not probabilities:
+        return []
+    low = sum(p < MIN_WORD_PROBABILITY for p in probabilities) / len(probabilities)
+    if low > MAX_LOW_PROBABILITY_SHARE:
+        return [f"the recognizer was unsure of {low:.0%} of the words (probability below {MIN_WORD_PROBABILITY}; "
+                f"limit {MAX_LOW_PROBABILITY_SHARE:.0%}), so sensitive details may have been misheard and not detected"]
+    return []

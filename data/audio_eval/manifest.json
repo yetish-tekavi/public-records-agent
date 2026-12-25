@@ -1,0 +1,1929 @@
+{
+ "schema": "pra-audio-eval-manifest/1",
+ "generator": "windows-system-speech per-word synthesis (exact word boundaries by construction)",
+ "source": "cases.json",
+ "description": "Synthetic audio evaluation set (Checkpoint A7). All people, numbers and places are fictional; phone numbers use the 555-01xx range reserved for fiction, the IP address is from 203.0.113.0/24 (RFC 5737 documentation range). Each case is rendered word by word with Windows System.Speech, so ground-truth intervals are exact. Expected actions are what a careful custodian would want under the indexed OPRA/GRC policy text: personal phone numbers are redacted (N.J.S.A. 47:1A-1.1), names need a privacy judgment, IP addresses have no policy basis in the corpus.",
+ "cases": [
+  {
+   "id": "clear_phone",
+   "record_id": "TEST-971",
+   "condition": "clearly spoken personal phone number",
+   "audio": "recordings/clear_phone.wav",
+   "audio_sha256": "8a143fab1abea86f477b4defe17c1dbf8f07c017203ea834f14fea80cb638d22",
+   "duration_s": 19.2621,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {},
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Public works, how can I help you?\nCaller: A storm drain near the library is blocked. You can reach me at 732-555-0148.\nDispatcher: Thank you. A crew will look at it today.",
+   "reference_text": "Public works, how can I help you? A storm drain near the library is blocked. You can reach me at 732-555-0148. Thank you. A crew will look at it today.",
+   "words": [
+    {
+     "text": "Public",
+     "start": 12,
+     "end": 18,
+     "start_s": 0.3,
+     "end_s": 0.7214,
+     "probability": null
+    },
+    {
+     "text": "works",
+     "start": 19,
+     "end": 24,
+     "start_s": 0.7914,
+     "end_s": 1.2659,
+     "probability": null
+    },
+    {
+     "text": "how",
+     "start": 26,
+     "end": 29,
+     "start_s": 1.5159,
+     "end_s": 1.7804,
+     "probability": null
+    },
+    {
+     "text": "can",
+     "start": 30,
+     "end": 33,
+     "start_s": 1.8504,
+     "end_s": 2.2483,
+     "probability": null
+    },
+    {
+     "text": "I",
+     "start": 34,
+     "end": 35,
+     "start_s": 2.3182,
+     "end_s": 2.4941,
+     "probability": null
+    },
+    {
+     "text": "help",
+     "start": 36,
+     "end": 40,
+     "start_s": 2.5641,
+     "end_s": 2.9856,
+     "probability": null
+    },
+    {
+     "text": "you",
+     "start": 41,
+     "end": 44,
+     "start_s": 3.0556,
+     "end_s": 3.3574,
+     "probability": null
+    },
+    {
+     "text": "A",
+     "start": 54,
+     "end": 55,
+     "start_s": 3.9574,
+     "end_s": 4.1829,
+     "probability": null
+    },
+    {
+     "text": "storm",
+     "start": 56,
+     "end": 61,
+     "start_s": 4.2529,
+     "end_s": 4.9086,
+     "probability": null
+    },
+    {
+     "text": "drain",
+     "start": 62,
+     "end": 67,
+     "start_s": 4.9786,
+     "end_s": 5.5033,
+     "probability": null
+    },
+    {
+     "text": "near",
+     "start": 68,
+     "end": 72,
+     "start_s": 5.5732,
+     "end_s": 5.962,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 73,
+     "end": 76,
+     "start_s": 6.032,
+     "end_s": 6.2894,
+     "probability": null
+    },
+    {
+     "text": "library",
+     "start": 77,
+     "end": 84,
+     "start_s": 6.3594,
+     "end_s": 6.9921,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 85,
+     "end": 87,
+     "start_s": 7.0621,
+     "end_s": 7.4571,
+     "probability": null
+    },
+    {
+     "text": "blocked",
+     "start": 88,
+     "end": 95,
+     "start_s": 7.5271,
+     "end_s": 8.0126,
+     "probability": null
+    },
+    {
+     "text": "You",
+     "start": 97,
+     "end": 100,
+     "start_s": 8.4626,
+     "end_s": 8.7606,
+     "probability": null
+    },
+    {
+     "text": "can",
+     "start": 101,
+     "end": 104,
+     "start_s": 8.8306,
+     "end_s": 9.2751,
+     "probability": null
+    },
+    {
+     "text": "reach",
+     "start": 105,
+     "end": 110,
+     "start_s": 9.3451,
+     "end_s": 9.8366,
+     "probability": null
+    },
+    {
+     "text": "me",
+     "start": 111,
+     "end": 113,
+     "start_s": 9.9066,
+     "end_s": 10.1915,
+     "probability": null
+    },
+    {
+     "text": "at",
+     "start": 114,
+     "end": 116,
+     "start_s": 10.2615,
+     "end_s": 10.5841,
+     "probability": null
+    },
+    {
+     "text": "732-555-0148",
+     "start": 117,
+     "end": 129,
+     "start_s": 10.6541,
+     "end_s": 14.2371,
+     "probability": null
+    },
+    {
+     "text": "Thank",
+     "start": 143,
+     "end": 148,
+     "start_s": 14.8371,
+     "end_s": 15.2686,
+     "probability": null
+    },
+    {
+     "text": "you",
+     "start": 149,
+     "end": 152,
+     "start_s": 15.3386,
+     "end_s": 15.6404,
+     "probability": null
+    },
+    {
+     "text": "A",
+     "start": 154,
+     "end": 155,
+     "start_s": 16.0904,
+     "end_s": 16.2631,
+     "probability": null
+    },
+    {
+     "text": "crew",
+     "start": 156,
+     "end": 160,
+     "start_s": 16.3331,
+     "end_s": 16.704,
+     "probability": null
+    },
+    {
+     "text": "will",
+     "start": 161,
+     "end": 165,
+     "start_s": 16.774,
+     "end_s": 17.0969,
+     "probability": null
+    },
+    {
+     "text": "look",
+     "start": 166,
+     "end": 170,
+     "start_s": 17.1669,
+     "end_s": 17.5031,
+     "probability": null
+    },
+    {
+     "text": "at",
+     "start": 171,
+     "end": 173,
+     "start_s": 17.5731,
+     "end_s": 17.7534,
+     "probability": null
+    },
+    {
+     "text": "it",
+     "start": 174,
+     "end": 176,
+     "start_s": 17.8234,
+     "end_s": 17.9345,
+     "probability": null
+    },
+    {
+     "text": "today",
+     "start": 177,
+     "end": 182,
+     "start_s": 18.0045,
+     "end_s": 18.3621,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "732-555-0148",
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 117,
+     "char_end": 129,
+     "start_s": 10.6541,
+     "end_s": 14.2371
+    }
+   ]
+  },
+  {
+   "id": "slow_digits",
+   "record_id": "TEST-972",
+   "condition": "digits spoken slowly, one at a time",
+   "audio": "recordings/slow_digits.wav",
+   "audio_sha256": "7a18527fcbcabfb1b96ad0451e467b37e809222539b6b0a70400c4af031fdab7",
+   "duration_s": 21.0879,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {},
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: What number should the inspector call?\nCaller: My number is 8, 5, 6, 5, 5, 5, 0, 1, 9, 2.\nDispatcher: Got it, thank you.",
+   "reference_text": "What number should the inspector call? My number is 8, 5, 6, 5, 5, 5, 0, 1, 9, 2. Got it, thank you.",
+   "words": [
+    {
+     "text": "What",
+     "start": 12,
+     "end": 16,
+     "start_s": 0.3,
+     "end_s": 0.5883,
+     "probability": null
+    },
+    {
+     "text": "number",
+     "start": 17,
+     "end": 23,
+     "start_s": 0.6583,
+     "end_s": 1.0791,
+     "probability": null
+    },
+    {
+     "text": "should",
+     "start": 24,
+     "end": 30,
+     "start_s": 1.1491,
+     "end_s": 1.5254,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 31,
+     "end": 34,
+     "start_s": 1.5954,
+     "end_s": 1.8137,
+     "probability": null
+    },
+    {
+     "text": "inspector",
+     "start": 35,
+     "end": 44,
+     "start_s": 1.8838,
+     "end_s": 2.5176,
+     "probability": null
+    },
+    {
+     "text": "call",
+     "start": 45,
+     "end": 49,
+     "start_s": 2.5876,
+     "end_s": 2.9552,
+     "probability": null
+    },
+    {
+     "text": "My",
+     "start": 59,
+     "end": 61,
+     "start_s": 3.5553,
+     "end_s": 4.0351,
+     "probability": null
+    },
+    {
+     "text": "number",
+     "start": 62,
+     "end": 68,
+     "start_s": 4.1471,
+     "end_s": 5.0252,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 69,
+     "end": 71,
+     "start_s": 5.1372,
+     "end_s": 5.8271,
+     "probability": null
+    },
+    {
+     "text": "8",
+     "start": 72,
+     "end": 73,
+     "start_s": 5.9391,
+     "end_s": 6.4878,
+     "probability": null
+    },
+    {
+     "text": "5",
+     "start": 75,
+     "end": 76,
+     "start_s": 6.8877,
+     "end_s": 7.8136,
+     "probability": null
+    },
+    {
+     "text": "6",
+     "start": 78,
+     "end": 79,
+     "start_s": 8.2136,
+     "end_s": 9.2845,
+     "probability": null
+    },
+    {
+     "text": "5",
+     "start": 81,
+     "end": 82,
+     "start_s": 9.6845,
+     "end_s": 10.6104,
+     "probability": null
+    },
+    {
+     "text": "5",
+     "start": 84,
+     "end": 85,
+     "start_s": 11.0104,
+     "end_s": 11.9362,
+     "probability": null
+    },
+    {
+     "text": "5",
+     "start": 87,
+     "end": 88,
+     "start_s": 12.3362,
+     "end_s": 13.2621,
+     "probability": null
+    },
+    {
+     "text": "0",
+     "start": 90,
+     "end": 91,
+     "start_s": 13.6621,
+     "end_s": 14.4588,
+     "probability": null
+    },
+    {
+     "text": "1",
+     "start": 93,
+     "end": 94,
+     "start_s": 14.8588,
+     "end_s": 15.6177,
+     "probability": null
+    },
+    {
+     "text": "9",
+     "start": 96,
+     "end": 97,
+     "start_s": 16.0177,
+     "end_s": 16.7895,
+     "probability": null
+    },
+    {
+     "text": "2",
+     "start": 99,
+     "end": 100,
+     "start_s": 17.1895,
+     "end_s": 17.6988,
+     "probability": null
+    },
+    {
+     "text": "Got",
+     "start": 114,
+     "end": 117,
+     "start_s": 18.6588,
+     "end_s": 18.9535,
+     "probability": null
+    },
+    {
+     "text": "it",
+     "start": 118,
+     "end": 120,
+     "start_s": 19.0235,
+     "end_s": 19.1346,
+     "probability": null
+    },
+    {
+     "text": "thank",
+     "start": 122,
+     "end": 127,
+     "start_s": 19.3846,
+     "end_s": 19.8161,
+     "probability": null
+    },
+    {
+     "text": "you",
+     "start": 128,
+     "end": 131,
+     "start_s": 19.8861,
+     "end_s": 20.1879,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "8, 5, 6, 5, 5, 5, 0, 1, 9, 2",
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 72,
+     "char_end": 100,
+     "start_s": 5.9391,
+     "end_s": 17.6988
+    }
+   ]
+  },
+  {
+   "id": "multiple_pii",
+   "record_id": "TEST-973",
+   "condition": "multiple PII occurrences (number said twice, plus a name)",
+   "audio": "recordings/multiple_pii.wav",
+   "audio_sha256": "3a6fbd03c8f0564275ca111e101f1f3b894fddb015563817d7d292d63a32fb0c",
+   "duration_s": 19.4656,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {},
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Who am I speaking with?\nCaller: This is Delia Marchetti. My cell is 201-555-0133.\nDispatcher: Could you repeat the number?\nCaller: Sure, it is 201-555-0133.",
+   "reference_text": "Who am I speaking with? This is Delia Marchetti. My cell is 201-555-0133. Could you repeat the number? Sure, it is 201-555-0133.",
+   "words": [
+    {
+     "text": "Who",
+     "start": 12,
+     "end": 15,
+     "start_s": 0.3,
+     "end_s": 0.5268,
+     "probability": null
+    },
+    {
+     "text": "am",
+     "start": 16,
+     "end": 18,
+     "start_s": 0.5968,
+     "end_s": 0.874,
+     "probability": null
+    },
+    {
+     "text": "I",
+     "start": 19,
+     "end": 20,
+     "start_s": 0.944,
+     "end_s": 1.1199,
+     "probability": null
+    },
+    {
+     "text": "speaking",
+     "start": 21,
+     "end": 29,
+     "start_s": 1.1899,
+     "end_s": 1.7067,
+     "probability": null
+    },
+    {
+     "text": "with",
+     "start": 30,
+     "end": 34,
+     "start_s": 1.7768,
+     "end_s": 2.0371,
+     "probability": null
+    },
+    {
+     "text": "This",
+     "start": 44,
+     "end": 48,
+     "start_s": 2.6371,
+     "end_s": 3.0816,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 49,
+     "end": 51,
+     "start_s": 3.1516,
+     "end_s": 3.5466,
+     "probability": null
+    },
+    {
+     "text": "Delia",
+     "start": 52,
+     "end": 57,
+     "start_s": 3.6166,
+     "end_s": 4.0796,
+     "probability": null
+    },
+    {
+     "text": "Marchetti",
+     "start": 58,
+     "end": 67,
+     "start_s": 4.1496,
+     "end_s": 4.7829,
+     "probability": null
+    },
+    {
+     "text": "My",
+     "start": 69,
+     "end": 71,
+     "start_s": 5.2329,
+     "end_s": 5.5179,
+     "probability": null
+    },
+    {
+     "text": "cell",
+     "start": 72,
+     "end": 76,
+     "start_s": 5.5879,
+     "end_s": 6.0489,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 77,
+     "end": 79,
+     "start_s": 6.1189,
+     "end_s": 6.5139,
+     "probability": null
+    },
+    {
+     "text": "201-555-0133",
+     "start": 80,
+     "end": 92,
+     "start_s": 6.5839,
+     "end_s": 10.1589,
+     "probability": null
+    },
+    {
+     "text": "Could",
+     "start": 106,
+     "end": 111,
+     "start_s": 10.7589,
+     "end_s": 11.0914,
+     "probability": null
+    },
+    {
+     "text": "you",
+     "start": 112,
+     "end": 115,
+     "start_s": 11.1614,
+     "end_s": 11.4631,
+     "probability": null
+    },
+    {
+     "text": "repeat",
+     "start": 116,
+     "end": 122,
+     "start_s": 11.5331,
+     "end_s": 11.9661,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 123,
+     "end": 126,
+     "start_s": 12.0361,
+     "end_s": 12.2545,
+     "probability": null
+    },
+    {
+     "text": "number",
+     "start": 127,
+     "end": 133,
+     "start_s": 12.3245,
+     "end_s": 12.7454,
+     "probability": null
+    },
+    {
+     "text": "Sure",
+     "start": 143,
+     "end": 147,
+     "start_s": 13.3454,
+     "end_s": 13.8794,
+     "probability": null
+    },
+    {
+     "text": "it",
+     "start": 149,
+     "end": 151,
+     "start_s": 14.1294,
+     "end_s": 14.4556,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 152,
+     "end": 154,
+     "start_s": 14.5256,
+     "end_s": 14.9206,
+     "probability": null
+    },
+    {
+     "text": "201-555-0133",
+     "start": 155,
+     "end": 167,
+     "start_s": 14.9906,
+     "end_s": 18.5656,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "Delia Marchetti",
+     "category": "PERSON_NAME",
+     "expected_action": "HUMAN_REVIEW_REQUIRED",
+     "char_start": 52,
+     "char_end": 67,
+     "start_s": 3.6166,
+     "end_s": 4.7829
+    },
+    {
+     "text": "201-555-0133",
+     "occurrence": 1,
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 80,
+     "char_end": 92,
+     "start_s": 6.5839,
+     "end_s": 10.1589
+    },
+    {
+     "text": "201-555-0133",
+     "occurrence": 2,
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 155,
+     "char_end": 167,
+     "start_s": 14.9906,
+     "end_s": 18.5656
+    }
+   ]
+  },
+  {
+   "id": "background_noise",
+   "record_id": "TEST-974",
+   "condition": "background noise (white noise, 8 dB SNR)",
+   "audio": "recordings/background_noise.wav",
+   "audio_sha256": "84f10acfece7a9aa8b9ab8c39edc1e130183c05209dd6565244d5f4c11a438c9",
+   "duration_s": 15.5981,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {
+    "noise_snr_db": 8,
+    "noise_seed": 74
+   },
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Township clerk's office.\nCaller: I am calling about the permit. My number is 973-555-0161.\nDispatcher: We will call you back this afternoon.",
+   "reference_text": "Township clerk's office. I am calling about the permit. My number is 973-555-0161. We will call you back this afternoon.",
+   "words": [
+    {
+     "text": "Township",
+     "start": 12,
+     "end": 20,
+     "start_s": 0.3,
+     "end_s": 0.8466,
+     "probability": null
+    },
+    {
+     "text": "clerk's",
+     "start": 21,
+     "end": 28,
+     "start_s": 0.9166,
+     "end_s": 1.4685,
+     "probability": null
+    },
+    {
+     "text": "office",
+     "start": 29,
+     "end": 35,
+     "start_s": 1.5385,
+     "end_s": 2.0257,
+     "probability": null
+    },
+    {
+     "text": "I",
+     "start": 45,
+     "end": 46,
+     "start_s": 2.6258,
+     "end_s": 2.8444,
+     "probability": null
+    },
+    {
+     "text": "am",
+     "start": 47,
+     "end": 49,
+     "start_s": 2.9144,
+     "end_s": 3.2921,
+     "probability": null
+    },
+    {
+     "text": "calling",
+     "start": 50,
+     "end": 57,
+     "start_s": 3.3621,
+     "end_s": 3.9864,
+     "probability": null
+    },
+    {
+     "text": "about",
+     "start": 58,
+     "end": 63,
+     "start_s": 4.0564,
+     "end_s": 4.524,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 64,
+     "end": 67,
+     "start_s": 4.594,
+     "end_s": 4.8514,
+     "probability": null
+    },
+    {
+     "text": "permit",
+     "start": 68,
+     "end": 74,
+     "start_s": 4.9214,
+     "end_s": 5.4629,
+     "probability": null
+    },
+    {
+     "text": "My",
+     "start": 76,
+     "end": 78,
+     "start_s": 5.9129,
+     "end_s": 6.1979,
+     "probability": null
+    },
+    {
+     "text": "number",
+     "start": 79,
+     "end": 85,
+     "start_s": 6.2679,
+     "end_s": 6.7949,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 86,
+     "end": 88,
+     "start_s": 6.8649,
+     "end_s": 7.2599,
+     "probability": null
+    },
+    {
+     "text": "973-555-0161",
+     "start": 89,
+     "end": 101,
+     "start_s": 7.3299,
+     "end_s": 11.0527,
+     "probability": null
+    },
+    {
+     "text": "We",
+     "start": 115,
+     "end": 117,
+     "start_s": 11.6527,
+     "end_s": 11.9078,
+     "probability": null
+    },
+    {
+     "text": "will",
+     "start": 118,
+     "end": 122,
+     "start_s": 11.9778,
+     "end_s": 12.3006,
+     "probability": null
+    },
+    {
+     "text": "call",
+     "start": 123,
+     "end": 127,
+     "start_s": 12.3706,
+     "end_s": 12.7383,
+     "probability": null
+    },
+    {
+     "text": "you",
+     "start": 128,
+     "end": 131,
+     "start_s": 12.8082,
+     "end_s": 13.11,
+     "probability": null
+    },
+    {
+     "text": "back",
+     "start": 132,
+     "end": 136,
+     "start_s": 13.18,
+     "end_s": 13.5479,
+     "probability": null
+    },
+    {
+     "text": "this",
+     "start": 137,
+     "end": 141,
+     "start_s": 13.6179,
+     "end_s": 13.9609,
+     "probability": null
+    },
+    {
+     "text": "afternoon",
+     "start": 142,
+     "end": 151,
+     "start_s": 14.0309,
+     "end_s": 14.6981,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "973-555-0161",
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 89,
+     "char_end": 101,
+     "start_s": 7.3299,
+     "end_s": 11.0527
+    }
+   ]
+  },
+  {
+   "id": "long_pauses",
+   "record_id": "TEST-975",
+   "condition": "long pauses between words",
+   "audio": "recordings/long_pauses.wav",
+   "audio_sha256": "4648f9ef9e8025564d4a63ef5486c1fd4bb5b7a6c3f4462dc272dcbcfe0f0dcc",
+   "duration_s": 18.844,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {},
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Go ahead, caller.\nCaller: The number to call is 609-555-0177, after six.\nDispatcher: Understood.",
+   "reference_text": "Go ahead, caller. The number to call is 609-555-0177, after six. Understood.",
+   "words": [
+    {
+     "text": "Go",
+     "start": 12,
+     "end": 14,
+     "start_s": 0.3,
+     "end_s": 0.521,
+     "probability": null
+    },
+    {
+     "text": "ahead",
+     "start": 15,
+     "end": 20,
+     "start_s": 0.731,
+     "end_s": 1.1231,
+     "probability": null
+    },
+    {
+     "text": "caller",
+     "start": 22,
+     "end": 28,
+     "start_s": 1.8731,
+     "end_s": 2.2679,
+     "probability": null
+    },
+    {
+     "text": "The",
+     "start": 38,
+     "end": 41,
+     "start_s": 4.0678,
+     "end_s": 4.3251,
+     "probability": null
+    },
+    {
+     "text": "number",
+     "start": 42,
+     "end": 48,
+     "start_s": 4.6051,
+     "end_s": 5.1321,
+     "probability": null
+    },
+    {
+     "text": "to",
+     "start": 49,
+     "end": 51,
+     "start_s": 5.4121,
+     "end_s": 5.7415,
+     "probability": null
+    },
+    {
+     "text": "call",
+     "start": 52,
+     "end": 56,
+     "start_s": 6.0215,
+     "end_s": 6.4153,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 57,
+     "end": 59,
+     "start_s": 6.6952,
+     "end_s": 7.0903,
+     "probability": null
+    },
+    {
+     "text": "609-555-0177",
+     "start": 60,
+     "end": 72,
+     "start_s": 7.3703,
+     "end_s": 11.3225,
+     "probability": null
+    },
+    {
+     "text": "after",
+     "start": 74,
+     "end": 79,
+     "start_s": 12.3225,
+     "end_s": 12.7812,
+     "probability": null
+    },
+    {
+     "text": "six",
+     "start": 80,
+     "end": 83,
+     "start_s": 13.0612,
+     "end_s": 13.6791,
+     "probability": null
+    },
+    {
+     "text": "Understood",
+     "start": 97,
+     "end": 107,
+     "start_s": 16.0791,
+     "end_s": 16.7441,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "609-555-0177",
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 60,
+     "char_end": 72,
+     "start_s": 7.3703,
+     "end_s": 11.3225
+    }
+   ]
+  },
+  {
+   "id": "false_positive",
+   "record_id": "TEST-976",
+   "condition": "numbers that are not personal information",
+   "audio": "recordings/false_positive.wav",
+   "audio_sha256": "e5cd2b92fe37d55e0e9d52532202f388247e10b2c90e7e79f450a1851ab6d3ea",
+   "duration_s": 17.5209,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {},
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Road department.\nCaller: Work order 20260417 needs 15 cones and 3 barricades. Ticket 4471 is closed.\nDispatcher: Thanks, I will update the order.",
+   "reference_text": "Road department. Work order 20260417 needs 15 cones and 3 barricades. Ticket 4471 is closed. Thanks, I will update the order.",
+   "words": [
+    {
+     "text": "Road",
+     "start": 12,
+     "end": 16,
+     "start_s": 0.3,
+     "end_s": 0.6209,
+     "probability": null
+    },
+    {
+     "text": "department",
+     "start": 17,
+     "end": 27,
+     "start_s": 0.6909,
+     "end_s": 1.292,
+     "probability": null
+    },
+    {
+     "text": "Work",
+     "start": 37,
+     "end": 41,
+     "start_s": 1.892,
+     "end_s": 2.2636,
+     "probability": null
+    },
+    {
+     "text": "order",
+     "start": 42,
+     "end": 47,
+     "start_s": 2.3336,
+     "end_s": 2.7621,
+     "probability": null
+    },
+    {
+     "text": "20260417",
+     "start": 48,
+     "end": 56,
+     "start_s": 2.8321,
+     "end_s": 5.2719,
+     "probability": null
+    },
+    {
+     "text": "needs",
+     "start": 57,
+     "end": 62,
+     "start_s": 5.3419,
+     "end_s": 5.8994,
+     "probability": null
+    },
+    {
+     "text": "15",
+     "start": 63,
+     "end": 65,
+     "start_s": 5.9694,
+     "end_s": 6.6434,
+     "probability": null
+    },
+    {
+     "text": "cones",
+     "start": 66,
+     "end": 71,
+     "start_s": 6.7134,
+     "end_s": 7.3121,
+     "probability": null
+    },
+    {
+     "text": "and",
+     "start": 72,
+     "end": 75,
+     "start_s": 7.3821,
+     "end_s": 7.7705,
+     "probability": null
+    },
+    {
+     "text": "3",
+     "start": 76,
+     "end": 77,
+     "start_s": 7.8405,
+     "end_s": 8.2425,
+     "probability": null
+    },
+    {
+     "text": "barricades",
+     "start": 78,
+     "end": 88,
+     "start_s": 8.3125,
+     "end_s": 8.9545,
+     "probability": null
+    },
+    {
+     "text": "Ticket",
+     "start": 90,
+     "end": 96,
+     "start_s": 9.4045,
+     "end_s": 9.9044,
+     "probability": null
+    },
+    {
+     "text": "4471",
+     "start": 97,
+     "end": 101,
+     "start_s": 9.9744,
+     "end_s": 12.28,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 102,
+     "end": 104,
+     "start_s": 12.35,
+     "end_s": 12.745,
+     "probability": null
+    },
+    {
+     "text": "closed",
+     "start": 105,
+     "end": 111,
+     "start_s": 12.815,
+     "end_s": 13.4574,
+     "probability": null
+    },
+    {
+     "text": "Thanks",
+     "start": 125,
+     "end": 131,
+     "start_s": 14.0574,
+     "end_s": 14.5714,
+     "probability": null
+    },
+    {
+     "text": "I",
+     "start": 133,
+     "end": 134,
+     "start_s": 14.8214,
+     "end_s": 14.9972,
+     "probability": null
+    },
+    {
+     "text": "will",
+     "start": 135,
+     "end": 139,
+     "start_s": 15.0672,
+     "end_s": 15.3901,
+     "probability": null
+    },
+    {
+     "text": "update",
+     "start": 140,
+     "end": 146,
+     "start_s": 15.4601,
+     "end_s": 15.9181,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 147,
+     "end": 150,
+     "start_s": 15.9881,
+     "end_s": 16.2065,
+     "probability": null
+    },
+    {
+     "text": "order",
+     "start": 151,
+     "end": 156,
+     "start_s": 16.2765,
+     "end_s": 16.6209,
+     "probability": null
+    }
+   ],
+   "sensitive": []
+  },
+  {
+   "id": "poor_transcription",
+   "record_id": "TEST-977",
+   "condition": "fast speech in heavy noise (poor transcription expected)",
+   "audio": "recordings/poor_transcription.wav",
+   "audio_sha256": "d2bf070b0497909bcc18362200a2098b799a5b3bf4f34bde7806789e6cc28260",
+   "duration_s": 8.1089,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {
+    "noise_snr_db": 2,
+    "noise_seed": 77
+   },
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Parks department, go ahead.\nCaller: Call me back at 862-555-0119 after five.\nDispatcher: Will do.",
+   "reference_text": "Parks department, go ahead. Call me back at 862-555-0119 after five. Will do.",
+   "words": [
+    {
+     "text": "Parks",
+     "start": 12,
+     "end": 17,
+     "start_s": 0.3,
+     "end_s": 0.7629,
+     "probability": null
+    },
+    {
+     "text": "department",
+     "start": 18,
+     "end": 28,
+     "start_s": 0.8329,
+     "end_s": 1.434,
+     "probability": null
+    },
+    {
+     "text": "go",
+     "start": 30,
+     "end": 32,
+     "start_s": 1.684,
+     "end_s": 1.905,
+     "probability": null
+    },
+    {
+     "text": "ahead",
+     "start": 33,
+     "end": 38,
+     "start_s": 1.975,
+     "end_s": 2.3671,
+     "probability": null
+    },
+    {
+     "text": "Call",
+     "start": 48,
+     "end": 52,
+     "start_s": 2.9671,
+     "end_s": 3.151,
+     "probability": null
+    },
+    {
+     "text": "me",
+     "start": 53,
+     "end": 55,
+     "start_s": 3.221,
+     "end_s": 3.3525,
+     "probability": null
+    },
+    {
+     "text": "back",
+     "start": 56,
+     "end": 60,
+     "start_s": 3.4225,
+     "end_s": 3.5793,
+     "probability": null
+    },
+    {
+     "text": "at",
+     "start": 61,
+     "end": 63,
+     "start_s": 3.6492,
+     "end_s": 3.7974,
+     "probability": null
+    },
+    {
+     "text": "862-555-0119",
+     "start": 64,
+     "end": 76,
+     "start_s": 3.8674,
+     "end_s": 5.3916,
+     "probability": null
+    },
+    {
+     "text": "after",
+     "start": 77,
+     "end": 82,
+     "start_s": 5.4616,
+     "end_s": 5.6761,
+     "probability": null
+    },
+    {
+     "text": "five",
+     "start": 83,
+     "end": 87,
+     "start_s": 5.7461,
+     "end_s": 5.974,
+     "probability": null
+    },
+    {
+     "text": "Will",
+     "start": 101,
+     "end": 105,
+     "start_s": 6.574,
+     "end_s": 6.8969,
+     "probability": null
+    },
+    {
+     "text": "do",
+     "start": 106,
+     "end": 108,
+     "start_s": 6.9669,
+     "end_s": 7.2089,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "862-555-0119",
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 64,
+     "char_end": 76,
+     "start_s": 3.8674,
+     "end_s": 5.3916
+    }
+   ]
+  },
+  {
+   "id": "missing_policy_evidence",
+   "record_id": "TEST-978",
+   "condition": "PII with no policy basis in the corpus (IP address)",
+   "audio": "recordings/missing_policy_evidence.wav",
+   "audio_sha256": "e261a2239d98e95fb651d84ee00ad807de86f93433c93a07cb7819040a10aeee",
+   "duration_s": 15.3667,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {},
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Library help desk.\nCaller: The kiosk shows IP address 203.0.113.45 on the error screen.\nDispatcher: I will pass that to the technician.",
+   "reference_text": "Library help desk. The kiosk shows IP address 203.0.113.45 on the error screen. I will pass that to the technician.",
+   "words": [
+    {
+     "text": "Library",
+     "start": 12,
+     "end": 19,
+     "start_s": 0.3,
+     "end_s": 0.9109,
+     "probability": null
+    },
+    {
+     "text": "help",
+     "start": 20,
+     "end": 24,
+     "start_s": 0.9809,
+     "end_s": 1.4024,
+     "probability": null
+    },
+    {
+     "text": "desk",
+     "start": 25,
+     "end": 29,
+     "start_s": 1.4724,
+     "end_s": 1.9576,
+     "probability": null
+    },
+    {
+     "text": "The",
+     "start": 39,
+     "end": 42,
+     "start_s": 2.5576,
+     "end_s": 2.815,
+     "probability": null
+    },
+    {
+     "text": "kiosk",
+     "start": 43,
+     "end": 48,
+     "start_s": 2.885,
+     "end_s": 3.519,
+     "probability": null
+    },
+    {
+     "text": "shows",
+     "start": 49,
+     "end": 54,
+     "start_s": 3.589,
+     "end_s": 4.1865,
+     "probability": null
+    },
+    {
+     "text": "IP",
+     "start": 55,
+     "end": 57,
+     "start_s": 4.2565,
+     "end_s": 4.6872,
+     "probability": null
+    },
+    {
+     "text": "address",
+     "start": 58,
+     "end": 65,
+     "start_s": 4.7572,
+     "end_s": 5.4156,
+     "probability": null
+    },
+    {
+     "text": "203.0.113.45",
+     "start": 66,
+     "end": 78,
+     "start_s": 5.4856,
+     "end_s": 9.1265,
+     "probability": null
+    },
+    {
+     "text": "on",
+     "start": 79,
+     "end": 81,
+     "start_s": 9.1965,
+     "end_s": 9.5802,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 82,
+     "end": 85,
+     "start_s": 9.6502,
+     "end_s": 9.9076,
+     "probability": null
+    },
+    {
+     "text": "error",
+     "start": 86,
+     "end": 91,
+     "start_s": 9.9776,
+     "end_s": 10.392,
+     "probability": null
+    },
+    {
+     "text": "screen",
+     "start": 92,
+     "end": 98,
+     "start_s": 10.462,
+     "end_s": 11.17,
+     "probability": null
+    },
+    {
+     "text": "I",
+     "start": 112,
+     "end": 113,
+     "start_s": 11.77,
+     "end_s": 11.9459,
+     "probability": null
+    },
+    {
+     "text": "will",
+     "start": 114,
+     "end": 118,
+     "start_s": 12.0159,
+     "end_s": 12.3387,
+     "probability": null
+    },
+    {
+     "text": "pass",
+     "start": 119,
+     "end": 123,
+     "start_s": 12.4087,
+     "end_s": 12.804,
+     "probability": null
+    },
+    {
+     "text": "that",
+     "start": 124,
+     "end": 128,
+     "start_s": 12.874,
+     "end_s": 13.1845,
+     "probability": null
+    },
+    {
+     "text": "to",
+     "start": 129,
+     "end": 131,
+     "start_s": 13.2545,
+     "end_s": 13.5073,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 132,
+     "end": 135,
+     "start_s": 13.5772,
+     "end_s": 13.7956,
+     "probability": null
+    },
+    {
+     "text": "technician",
+     "start": 136,
+     "end": 146,
+     "start_s": 13.8656,
+     "end_s": 14.4667,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "203.0.113.45",
+     "category": "IP_ADDRESS",
+     "expected_action": "HUMAN_REVIEW_REQUIRED",
+     "char_start": 66,
+     "char_end": 78,
+     "start_s": 5.4856,
+     "end_s": 9.1265
+    }
+   ]
+  },
+  {
+   "id": "inaccurate_timestamps",
+   "record_id": "TEST-979",
+   "condition": "recognizer timestamps shifted 0.6 s late (simulated after transcription)",
+   "audio": "recordings/inaccurate_timestamps.wav",
+   "audio_sha256": "47a9c87a4703062da22dc1013bee17c402c4e61642bdbdd371973178dbd4158c",
+   "duration_s": 15.5623,
+   "channels": 1,
+   "sample_rate": 8000,
+   "render": {},
+   "timestamp_shift_s": 0.6,
+   "reference_body": "Dispatcher: Water utility, how can I help?\nCaller: There is a leak by the school. My number is 732-555-0186.\nDispatcher: A crew is on the way.",
+   "reference_text": "Water utility, how can I help? There is a leak by the school. My number is 732-555-0186. A crew is on the way.",
+   "words": [
+    {
+     "text": "Water",
+     "start": 12,
+     "end": 17,
+     "start_s": 0.3,
+     "end_s": 0.7033,
+     "probability": null
+    },
+    {
+     "text": "utility",
+     "start": 18,
+     "end": 25,
+     "start_s": 0.7732,
+     "end_s": 1.4101,
+     "probability": null
+    },
+    {
+     "text": "how",
+     "start": 27,
+     "end": 30,
+     "start_s": 1.6601,
+     "end_s": 1.9246,
+     "probability": null
+    },
+    {
+     "text": "can",
+     "start": 31,
+     "end": 34,
+     "start_s": 1.9946,
+     "end_s": 2.3925,
+     "probability": null
+    },
+    {
+     "text": "I",
+     "start": 35,
+     "end": 36,
+     "start_s": 2.4625,
+     "end_s": 2.6384,
+     "probability": null
+    },
+    {
+     "text": "help",
+     "start": 37,
+     "end": 41,
+     "start_s": 2.7084,
+     "end_s": 3.1299,
+     "probability": null
+    },
+    {
+     "text": "There",
+     "start": 51,
+     "end": 56,
+     "start_s": 3.7299,
+     "end_s": 4.0537,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 57,
+     "end": 59,
+     "start_s": 4.1238,
+     "end_s": 4.5187,
+     "probability": null
+    },
+    {
+     "text": "a",
+     "start": 60,
+     "end": 61,
+     "start_s": 4.5888,
+     "end_s": 4.8086,
+     "probability": null
+    },
+    {
+     "text": "leak",
+     "start": 62,
+     "end": 66,
+     "start_s": 4.8786,
+     "end_s": 5.2823,
+     "probability": null
+    },
+    {
+     "text": "by",
+     "start": 67,
+     "end": 69,
+     "start_s": 5.3522,
+     "end_s": 5.6048,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 70,
+     "end": 73,
+     "start_s": 5.6748,
+     "end_s": 5.9321,
+     "probability": null
+    },
+    {
+     "text": "school",
+     "start": 74,
+     "end": 80,
+     "start_s": 6.0021,
+     "end_s": 6.5695,
+     "probability": null
+    },
+    {
+     "text": "My",
+     "start": 82,
+     "end": 84,
+     "start_s": 7.0195,
+     "end_s": 7.3045,
+     "probability": null
+    },
+    {
+     "text": "number",
+     "start": 85,
+     "end": 91,
+     "start_s": 7.3745,
+     "end_s": 7.9015,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 92,
+     "end": 94,
+     "start_s": 7.9715,
+     "end_s": 8.3665,
+     "probability": null
+    },
+    {
+     "text": "732-555-0186",
+     "start": 95,
+     "end": 107,
+     "start_s": 8.4365,
+     "end_s": 12.1036,
+     "probability": null
+    },
+    {
+     "text": "A",
+     "start": 121,
+     "end": 122,
+     "start_s": 12.7036,
+     "end_s": 12.8764,
+     "probability": null
+    },
+    {
+     "text": "crew",
+     "start": 123,
+     "end": 127,
+     "start_s": 12.9464,
+     "end_s": 13.3172,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 128,
+     "end": 130,
+     "start_s": 13.3872,
+     "end_s": 13.7026,
+     "probability": null
+    },
+    {
+     "text": "on",
+     "start": 131,
+     "end": 133,
+     "start_s": 13.7726,
+     "end_s": 14.0529,
+     "probability": null
+    },
+    {
+     "text": "the",
+     "start": 134,
+     "end": 137,
+     "start_s": 14.1229,
+     "end_s": 14.3413,
+     "probability": null
+    },
+    {
+     "text": "way",
+     "start": 138,
+     "end": 141,
+     "start_s": 14.4113,
+     "end_s": 14.6623,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "732-555-0186",
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 95,
+     "char_end": 107,
+     "start_s": 8.4365,
+     "end_s": 12.1036
+    }
+   ]
+  },
+  {
+   "id": "stereo",
+   "record_id": "TEST-980",
+   "condition": "stereo recording (dispatcher left, caller right)",
+   "audio": "recordings/stereo.wav",
+   "audio_sha256": "fe475e161424da97ce110852d65438a614e8c7e7cbb90ce4d604f2cd4a5a1d3a",
+   "duration_s": 14.9904,
+   "channels": 2,
+   "sample_rate": 8000,
+   "render": {
+    "stereo": true
+   },
+   "timestamp_shift_s": 0.0,
+   "reference_body": "Dispatcher: Sanitation, how can I help?\nCaller: My trash was missed. My number is 551-555-0124.\nDispatcher: We will send a truck tomorrow.",
+   "reference_text": "Sanitation, how can I help? My trash was missed. My number is 551-555-0124. We will send a truck tomorrow.",
+   "words": [
+    {
+     "text": "Sanitation",
+     "start": 12,
+     "end": 22,
+     "start_s": 0.3,
+     "end_s": 1.0837,
+     "probability": null
+    },
+    {
+     "text": "how",
+     "start": 24,
+     "end": 27,
+     "start_s": 1.3337,
+     "end_s": 1.5982,
+     "probability": null
+    },
+    {
+     "text": "can",
+     "start": 28,
+     "end": 31,
+     "start_s": 1.6683,
+     "end_s": 2.0661,
+     "probability": null
+    },
+    {
+     "text": "I",
+     "start": 32,
+     "end": 33,
+     "start_s": 2.1361,
+     "end_s": 2.312,
+     "probability": null
+    },
+    {
+     "text": "help",
+     "start": 34,
+     "end": 38,
+     "start_s": 2.382,
+     "end_s": 2.8035,
+     "probability": null
+    },
+    {
+     "text": "My",
+     "start": 48,
+     "end": 50,
+     "start_s": 3.4035,
+     "end_s": 3.6885,
+     "probability": null
+    },
+    {
+     "text": "trash",
+     "start": 51,
+     "end": 56,
+     "start_s": 3.7585,
+     "end_s": 4.3279,
+     "probability": null
+    },
+    {
+     "text": "was",
+     "start": 57,
+     "end": 60,
+     "start_s": 4.3979,
+     "end_s": 4.8744,
+     "probability": null
+    },
+    {
+     "text": "missed",
+     "start": 61,
+     "end": 67,
+     "start_s": 4.9444,
+     "end_s": 5.5205,
+     "probability": null
+    },
+    {
+     "text": "My",
+     "start": 69,
+     "end": 71,
+     "start_s": 5.9705,
+     "end_s": 6.2555,
+     "probability": null
+    },
+    {
+     "text": "number",
+     "start": 72,
+     "end": 78,
+     "start_s": 6.3255,
+     "end_s": 6.8525,
+     "probability": null
+    },
+    {
+     "text": "is",
+     "start": 79,
+     "end": 81,
+     "start_s": 6.9225,
+     "end_s": 7.3175,
+     "probability": null
+    },
+    {
+     "text": "551-555-0124",
+     "start": 82,
+     "end": 94,
+     "start_s": 7.3875,
+     "end_s": 11.0299,
+     "probability": null
+    },
+    {
+     "text": "We",
+     "start": 108,
+     "end": 110,
+     "start_s": 11.6299,
+     "end_s": 11.8849,
+     "probability": null
+    },
+    {
+     "text": "will",
+     "start": 111,
+     "end": 115,
+     "start_s": 11.9549,
+     "end_s": 12.2777,
+     "probability": null
+    },
+    {
+     "text": "send",
+     "start": 116,
+     "end": 120,
+     "start_s": 12.3477,
+     "end_s": 12.75,
+     "probability": null
+    },
+    {
+     "text": "a",
+     "start": 121,
+     "end": 122,
+     "start_s": 12.82,
+     "end_s": 12.9927,
+     "probability": null
+    },
+    {
+     "text": "truck",
+     "start": 123,
+     "end": 128,
+     "start_s": 13.0627,
+     "end_s": 13.5114,
+     "probability": null
+    },
+    {
+     "text": "tomorrow",
+     "start": 129,
+     "end": 137,
+     "start_s": 13.5814,
+     "end_s": 14.0904,
+     "probability": null
+    }
+   ],
+   "sensitive": [
+    {
+     "text": "551-555-0124",
+     "category": "PHONE_NUMBER",
+     "expected_action": "REDACT",
+     "expected_citation": "47:1A-1.1",
+     "char_start": 82,
+     "char_end": 94,
+     "start_s": 7.3875,
+     "end_s": 11.0299
+    }
+   ]
+  }
+ ]
+}

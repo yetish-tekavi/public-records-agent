@@ -49,7 +49,7 @@ def test_artifacts_are_consistent_and_hashed(tmp_path):
     alignment = load_alignment(folder / "alignment.json")
     transcript = "My number is 609-555-0173."
     assert validate_alignment(alignment, transcript) == []
-    assert not alignment.exact and alignment.padding_s == 0.25
+    assert not alignment.exact and alignment.padding_s == 0.5
     assert [w.text for w in alignment.words][-3:] == ["609", "-555", "-0173."]
 
 

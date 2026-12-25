@@ -35,8 +35,9 @@ from app.audio.transcription import (
 
 ARTIFACT_SCHEMA = "pra-audio-artifacts/1"
 # Recognizer word timestamps are approximate; intervals derived from them get wider padding than exact
-# synthesized timings. Value chosen from the measured boundary errors in docs/audio_redaction/evaluation.md.
-ASR_PADDING_S = 0.25
+# synthesized timings. Measured on the A7 set with small.en (docs/audio_redaction/evaluation.md): words
+# end up to 0.48 s after the recognizer says (p95 0.28 s) and start at most 0.20 s before, so 0.5 s per side.
+ASR_PADDING_S = 0.5
 DEFAULT_ARTIFACT_DIR = Path("outputs") / "audio_artifacts"
 DEFAULT_IMPORT_DATASET = Path("outputs") / "audio_dataset"
 

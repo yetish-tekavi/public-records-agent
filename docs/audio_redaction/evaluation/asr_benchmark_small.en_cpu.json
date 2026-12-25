@@ -1,0 +1,1094 @@
+{
+ "schema": "pra-asr-benchmark/1",
+ "generated_at": "2026-12-25T00:25:31+00:00",
+ "manifest_sha256": "3bbd080b7e9a627eebba5e8e79c86d58958259935e9fe16b9b4996a08d5b6333",
+ "model": {
+  "backend": "faster-whisper",
+  "backend_version": "1.2.1",
+  "model": "small.en",
+  "device": "cpu",
+  "compute_type": "int8",
+  "language": "en",
+  "beam_size": 5,
+  "vad_filter": false,
+  "word_timestamps": true,
+  "runtime": {
+   "python": "3.14.7",
+   "platform": "Windows-10-10.0.19045-SP0",
+   "ctranslate2": "4.9.5",
+   "cuda_device_count": 0
+  }
+ },
+ "model_load_s": 3.4,
+ "summary": {
+  "cases": 10,
+  "wer_pooled": 0.1088,
+  "sensitive_heard_exactly": "10/11",
+  "matched_words": 172,
+  "abs_start_err": {
+   "n": 172,
+   "mean": 0.2218,
+   "median": 0.1691,
+   "p95": 0.6788,
+   "max": 0.8845,
+   "min": 0.0009
+  },
+  "abs_end_err": {
+   "n": 172,
+   "mean": 0.1186,
+   "median": 0.1017,
+   "p95": 0.2788,
+   "max": 0.4845,
+   "min": 0.0001
+  },
+  "padding_needed_start": {
+   "n": 172,
+   "mean": 0.0048,
+   "median": 0.0,
+   "p95": 0.0096,
+   "max": 0.2015,
+   "min": 0.0
+  },
+  "padding_needed_end": {
+   "n": 172,
+   "mean": 0.115,
+   "median": 0.0992,
+   "p95": 0.2788,
+   "max": 0.4845,
+   "min": 0.0
+  },
+  "audio_s": 165.81,
+  "transcribe_s": 47.33,
+  "real_time_factor": 0.2854
+ },
+ "cases": [
+  {
+   "id": "clear_phone",
+   "transcript": "Public Works, how can I help you?\nA storm drains near the library is blocked.\nYou can reach me at 732-555-0148.\nThank you. A crew will look at it today.",
+   "wer": {
+    "wer": 0.0256,
+    "edits": 1,
+    "reference_tokens": 39
+   },
+   "audio_s": 19.2621,
+   "transcribe_s": 5.23,
+   "word_timing": [
+    {
+     "word": "Public",
+     "start_err": -0.3,
+     "end_err": -0.0814
+    },
+    {
+     "word": "works",
+     "start_err": -0.1514,
+     "end_err": -0.0859
+    },
+    {
+     "word": "how",
+     "start_err": 0.0841,
+     "end_err": -0.0404
+    },
+    {
+     "word": "can",
+     "start_err": -0.1104,
+     "end_err": -0.1083
+    },
+    {
+     "word": "I",
+     "start_err": -0.1782,
+     "end_err": -0.0141
+    },
+    {
+     "word": "help",
+     "start_err": -0.0841,
+     "end_err": -0.0656
+    },
+    {
+     "word": "you",
+     "start_err": -0.1356,
+     "end_err": 0.0026
+    },
+    {
+     "word": "storm",
+     "start_err": -0.0529,
+     "end_err": -0.1686
+    },
+    {
+     "word": "near",
+     "start_err": -0.2732,
+     "end_err": -0.122
+    },
+    {
+     "word": "the",
+     "start_err": -0.192,
+     "end_err": -0.0694
+    },
+    {
+     "word": "library",
+     "start_err": -0.1394,
+     "end_err": -0.1921
+    },
+    {
+     "word": "is",
+     "start_err": -0.2621,
+     "end_err": -0.1371
+    },
+    {
+     "word": "blocked",
+     "start_err": -0.2071,
+     "end_err": -0.1926
+    },
+    {
+     "word": "You",
+     "start_err": 0.0174,
+     "end_err": -0.1006
+    },
+    {
+     "word": "can",
+     "start_err": -0.1706,
+     "end_err": -0.1351
+    },
+    {
+     "word": "reach",
+     "start_err": -0.2051,
+     "end_err": -0.1966
+    },
+    {
+     "word": "me",
+     "start_err": -0.2666,
+     "end_err": -0.0515
+    },
+    {
+     "word": "at",
+     "start_err": -0.1215,
+     "end_err": -0.0641
+    },
+    {
+     "word": "Thank",
+     "start_err": 0.0029,
+     "end_err": -0.1286
+    },
+    {
+     "word": "you",
+     "start_err": -0.1986,
+     "end_err": -0.0404
+    },
+    {
+     "word": "A",
+     "start_err": 0.0096,
+     "end_err": -0.0231
+    },
+    {
+     "word": "crew",
+     "start_err": -0.0931,
+     "end_err": -0.104
+    },
+    {
+     "word": "will",
+     "start_err": -0.174,
+     "end_err": -0.0769
+    },
+    {
+     "word": "look",
+     "start_err": -0.1469,
+     "end_err": -0.1031
+    },
+    {
+     "word": "at",
+     "start_err": -0.1731,
+     "end_err": -0.0134
+    },
+    {
+     "word": "it",
+     "start_err": -0.0834,
+     "end_err": 0.0455
+    },
+    {
+     "word": "today",
+     "start_err": -0.0245,
+     "end_err": -0.0421
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "732-555-0148"
+   ],
+   "sensitive_total": 1
+  },
+  {
+   "id": "slow_digits",
+   "transcript": "What number should the inspector call my number is eight five six five five five zero one nine two\nGot it. Thank you",
+   "wer": {
+    "wer": 0.0,
+    "edits": 0,
+    "reference_tokens": 23
+   },
+   "audio_s": 21.0879,
+   "transcribe_s": 4.373,
+   "word_timing": [
+    {
+     "word": "What",
+     "start_err": -0.3,
+     "end_err": -0.0283
+    },
+    {
+     "word": "number",
+     "start_err": -0.0983,
+     "end_err": -0.0791
+    },
+    {
+     "word": "should",
+     "start_err": -0.1491,
+     "end_err": -0.0654
+    },
+    {
+     "word": "the",
+     "start_err": -0.1354,
+     "end_err": -0.0337
+    },
+    {
+     "word": "inspector",
+     "start_err": -0.1038,
+     "end_err": -0.2376
+    },
+    {
+     "word": "call",
+     "start_err": -0.3076,
+     "end_err": -0.0752
+    },
+    {
+     "word": "My",
+     "start_err": -0.6753,
+     "end_err": -0.1151
+    },
+    {
+     "word": "number",
+     "start_err": -0.2271,
+     "end_err": -0.2652
+    },
+    {
+     "word": "is",
+     "start_err": -0.3772,
+     "end_err": -0.2871
+    },
+    {
+     "word": "8",
+     "start_err": -0.3991,
+     "end_err": -0.1278
+    },
+    {
+     "word": "5",
+     "start_err": -0.5277,
+     "end_err": -0.3536
+    },
+    {
+     "word": "6",
+     "start_err": -0.7536,
+     "end_err": -0.4845
+    },
+    {
+     "word": "5",
+     "start_err": -0.8845,
+     "end_err": -0.3904
+    },
+    {
+     "word": "5",
+     "start_err": -0.7904,
+     "end_err": -0.4162
+    },
+    {
+     "word": "5",
+     "start_err": -0.8162,
+     "end_err": -0.4821
+    },
+    {
+     "word": "0",
+     "start_err": -0.8821,
+     "end_err": -0.2788
+    },
+    {
+     "word": "1",
+     "start_err": -0.6788,
+     "end_err": -0.1777
+    },
+    {
+     "word": "9",
+     "start_err": -0.5777,
+     "end_err": -0.3095
+    },
+    {
+     "word": "2",
+     "start_err": -0.7095,
+     "end_err": -0.1388
+    },
+    {
+     "word": "Got",
+     "start_err": -0.4588,
+     "end_err": -0.0535
+    },
+    {
+     "word": "it",
+     "start_err": -0.1235,
+     "end_err": 0.0054
+    },
+    {
+     "word": "thank",
+     "start_err": -0.2246,
+     "end_err": -0.1161
+    },
+    {
+     "word": "you",
+     "start_err": -0.1861,
+     "end_err": -0.0479
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "8, 5, 6, 5, 5, 5, 0, 1, 9, 2"
+   ],
+   "sensitive_total": 1
+  },
+  {
+   "id": "multiple_pii",
+   "transcript": "Who am I speaking with?\nThis is Delia Marchetti. My cell is 201-555-0133.\nCould you repeat the number?\nSure. It is 201-555-0133.",
+   "wer": {
+    "wer": 0.0,
+    "edits": 0,
+    "reference_tokens": 40
+   },
+   "audio_s": 19.4656,
+   "transcribe_s": 4.999,
+   "word_timing": [
+    {
+     "word": "Who",
+     "start_err": -0.3,
+     "end_err": -0.0868
+    },
+    {
+     "word": "am",
+     "start_err": -0.1568,
+     "end_err": -0.094
+    },
+    {
+     "word": "I",
+     "start_err": -0.164,
+     "end_err": 0.0001
+    },
+    {
+     "word": "speaking",
+     "start_err": -0.0699,
+     "end_err": -0.2267
+    },
+    {
+     "word": "with",
+     "start_err": -0.2968,
+     "end_err": 0.1029
+    },
+    {
+     "word": "is",
+     "start_err": -0.2316,
+     "end_err": -0.1266
+    },
+    {
+     "word": "Delia",
+     "start_err": -0.1966,
+     "end_err": -0.0196
+    },
+    {
+     "word": "Marchetti",
+     "start_err": -0.0896,
+     "end_err": -0.0229
+    },
+    {
+     "word": "My",
+     "start_err": 0.0271,
+     "end_err": -0.0379
+    },
+    {
+     "word": "cell",
+     "start_err": -0.1079,
+     "end_err": -0.1089
+    },
+    {
+     "word": "is",
+     "start_err": -0.1789,
+     "end_err": -0.1339
+    },
+    {
+     "word": "Could",
+     "start_err": -0.0189,
+     "end_err": -0.1114
+    },
+    {
+     "word": "you",
+     "start_err": -0.1814,
+     "end_err": -0.0631
+    },
+    {
+     "word": "repeat",
+     "start_err": -0.1331,
+     "end_err": -0.0861
+    },
+    {
+     "word": "the",
+     "start_err": -0.1561,
+     "end_err": -0.0745
+    },
+    {
+     "word": "number",
+     "start_err": -0.1445,
+     "end_err": -0.2054
+    },
+    {
+     "word": "Sure",
+     "start_err": 0.1346,
+     "end_err": -0.1594
+    },
+    {
+     "word": "it",
+     "start_err": 0.0106,
+     "end_err": -0.0756
+    },
+    {
+     "word": "is",
+     "start_err": -0.1456,
+     "end_err": -0.1406
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "Delia Marchetti",
+    "201-555-0133",
+    "201-555-0133"
+   ],
+   "sensitive_total": 3
+  },
+  {
+   "id": "background_noise",
+   "transcript": "Township Clerk's Office\nI am calling about today's permit. My number is 973-555-0161.\nWe will call you back this afternoon.",
+   "wer": {
+    "wer": 0.0345,
+    "edits": 1,
+    "reference_tokens": 29
+   },
+   "audio_s": 15.5981,
+   "transcribe_s": 4.834,
+   "word_timing": [
+    {
+     "word": "Township",
+     "start_err": -0.3,
+     "end_err": -0.1266
+    },
+    {
+     "word": "clerk's",
+     "start_err": -0.1966,
+     "end_err": 0.2715
+    },
+    {
+     "word": "office",
+     "start_err": 0.2015,
+     "end_err": -0.1457
+    },
+    {
+     "word": "I",
+     "start_err": -0.7458,
+     "end_err": -0.0644
+    },
+    {
+     "word": "am",
+     "start_err": -0.1344,
+     "end_err": -0.1321
+    },
+    {
+     "word": "calling",
+     "start_err": -0.2021,
+     "end_err": -0.2464
+    },
+    {
+     "word": "about",
+     "start_err": -0.3164,
+     "end_err": -0.144
+    },
+    {
+     "word": "My",
+     "start_err": -0.0329,
+     "end_err": -0.0579
+    },
+    {
+     "word": "number",
+     "start_err": -0.1279,
+     "end_err": -0.1949
+    },
+    {
+     "word": "is",
+     "start_err": -0.2649,
+     "end_err": -0.1599
+    },
+    {
+     "word": "We",
+     "start_err": 0.1073,
+     "end_err": -0.0678
+    },
+    {
+     "word": "will",
+     "start_err": -0.1378,
+     "end_err": -0.1206
+    },
+    {
+     "word": "call",
+     "start_err": -0.1906,
+     "end_err": -0.1183
+    },
+    {
+     "word": "you",
+     "start_err": -0.1882,
+     "end_err": -0.07
+    },
+    {
+     "word": "back",
+     "start_err": -0.14,
+     "end_err": -0.1279
+    },
+    {
+     "word": "this",
+     "start_err": -0.1979,
+     "end_err": -0.0809
+    },
+    {
+     "word": "afternoon",
+     "start_err": -0.1509,
+     "end_err": -0.1981
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "973-555-0161"
+   ],
+   "sensitive_total": 1
+  },
+  {
+   "id": "long_pauses",
+   "transcript": "Go, ahead. Call her.\nThey, number two, call, is 609-555-0177.\nAfter, six.\nUnderstood.",
+   "wer": {
+    "wer": 0.1905,
+    "edits": 4,
+    "reference_tokens": 21
+   },
+   "audio_s": 18.844,
+   "transcribe_s": 4.654,
+   "word_timing": [
+    {
+     "word": "Go",
+     "start_err": -0.3,
+     "end_err": -0.041
+    },
+    {
+     "word": "ahead",
+     "start_err": -0.011,
+     "end_err": -0.0631
+    },
+    {
+     "word": "number",
+     "start_err": 0.0749,
+     "end_err": -0.1721
+    },
+    {
+     "word": "call",
+     "start_err": -0.0415,
+     "end_err": -0.0953
+    },
+    {
+     "word": "is",
+     "start_err": 0.1448,
+     "end_err": -0.1303
+    },
+    {
+     "word": "after",
+     "start_err": -0.0225,
+     "end_err": -0.1812
+    },
+    {
+     "word": "six",
+     "start_err": -0.0612,
+     "end_err": -0.2391
+    },
+    {
+     "word": "Understood",
+     "start_err": 0.0009,
+     "end_err": -0.1041
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "609-555-0177"
+   ],
+   "sensitive_total": 1
+  },
+  {
+   "id": "false_positive",
+   "transcript": "Road department work order two zero two six zero four one seven needs fifteen cones and three barricades\nticket four thousand four hundred and seventy one is closed\nThanks, I will update the order",
+   "wer": {
+    "wer": 0.1875,
+    "edits": 6,
+    "reference_tokens": 32
+   },
+   "audio_s": 17.5209,
+   "transcribe_s": 4.788,
+   "word_timing": [
+    {
+     "word": "Road",
+     "start_err": -0.3,
+     "end_err": -0.0809
+    },
+    {
+     "word": "department",
+     "start_err": -0.1509,
+     "end_err": -0.092
+    },
+    {
+     "word": "Work",
+     "start_err": -0.692,
+     "end_err": -0.1036
+    },
+    {
+     "word": "order",
+     "start_err": -0.1736,
+     "end_err": -0.1221
+    },
+    {
+     "word": "needs",
+     "start_err": -0.2019,
+     "end_err": -0.1994
+    },
+    {
+     "word": "cones",
+     "start_err": -0.3134,
+     "end_err": -0.3321
+    },
+    {
+     "word": "and",
+     "start_err": -0.4021,
+     "end_err": -0.1105
+    },
+    {
+     "word": "3",
+     "start_err": -0.1805,
+     "end_err": -0.1025
+    },
+    {
+     "word": "barricades",
+     "start_err": -0.1725,
+     "end_err": 0.1455
+    },
+    {
+     "word": "Ticket",
+     "start_err": -0.3045,
+     "end_err": -0.2444
+    },
+    {
+     "word": "is",
+     "start_err": -0.13,
+     "end_err": -0.125
+    },
+    {
+     "word": "closed",
+     "start_err": -0.195,
+     "end_err": -0.0974
+    },
+    {
+     "word": "Thanks",
+     "start_err": -0.0774,
+     "end_err": -0.0914
+    },
+    {
+     "word": "I",
+     "start_err": -0.3414,
+     "end_err": -0.0172
+    },
+    {
+     "word": "will",
+     "start_err": -0.0872,
+     "end_err": -0.0901
+    },
+    {
+     "word": "update",
+     "start_err": -0.1601,
+     "end_err": -0.0981
+    },
+    {
+     "word": "the",
+     "start_err": -0.1681,
+     "end_err": -0.0465
+    },
+    {
+     "word": "order",
+     "start_err": -0.1165,
+     "end_err": -0.1009
+    }
+   ],
+   "sensitive_heard_exactly": [],
+   "sensitive_total": 0
+  },
+  {
+   "id": "poor_transcription",
+   "transcript": "Park, department, go ahead.\nPark, you got that. You can keep by-by-by feeling when they're having fun.\nWell, good.",
+   "wer": {
+    "wer": 0.8636,
+    "edits": 19,
+    "reference_tokens": 22
+   },
+   "audio_s": 8.1089,
+   "transcribe_s": 4.86,
+   "word_timing": [
+    {
+     "word": "department",
+     "start_err": 0.0071,
+     "end_err": -0.214
+    },
+    {
+     "word": "go",
+     "start_err": -0.104,
+     "end_err": -0.065
+    },
+    {
+     "word": "ahead",
+     "start_err": -0.135,
+     "end_err": -0.0871
+    }
+   ],
+   "sensitive_heard_exactly": [],
+   "sensitive_total": 1
+  },
+  {
+   "id": "missing_policy_evidence",
+   "transcript": "Library help desk.\nThe kiosk shows IP address 203.0.113.45 on the error screen.\nI will pass that to the technician.",
+   "wer": {
+    "wer": 0.0,
+    "edits": 0,
+    "reference_tokens": 28
+   },
+   "audio_s": 15.3667,
+   "transcribe_s": 4.528,
+   "word_timing": [
+    {
+     "word": "Library",
+     "start_err": -0.3,
+     "end_err": -0.1509
+    },
+    {
+     "word": "help",
+     "start_err": -0.2209,
+     "end_err": -0.1224
+    },
+    {
+     "word": "desk",
+     "start_err": -0.1924,
+     "end_err": -0.0776
+    },
+    {
+     "word": "kiosk",
+     "start_err": -0.125,
+     "end_err": 0.041
+    },
+    {
+     "word": "shows",
+     "start_err": -0.029,
+     "end_err": -0.2065
+    },
+    {
+     "word": "IP",
+     "start_err": -0.2765,
+     "end_err": -0.1272
+    },
+    {
+     "word": "address",
+     "start_err": -0.1972,
+     "end_err": -0.2556
+    },
+    {
+     "word": "on",
+     "start_err": -0.3165,
+     "end_err": -0.1002
+    },
+    {
+     "word": "the",
+     "start_err": -0.1702,
+     "end_err": -0.0676
+    },
+    {
+     "word": "error",
+     "start_err": -0.1376,
+     "end_err": -0.092
+    },
+    {
+     "word": "screen",
+     "start_err": -0.162,
+     "end_err": -0.17
+    },
+    {
+     "word": "I",
+     "start_err": -0.01,
+     "end_err": -0.0259
+    },
+    {
+     "word": "will",
+     "start_err": -0.0959,
+     "end_err": -0.1187
+    },
+    {
+     "word": "pass",
+     "start_err": -0.1887,
+     "end_err": -0.164
+    },
+    {
+     "word": "that",
+     "start_err": -0.234,
+     "end_err": -0.0645
+    },
+    {
+     "word": "to",
+     "start_err": -0.1345,
+     "end_err": -0.0473
+    },
+    {
+     "word": "the",
+     "start_err": -0.1172,
+     "end_err": -0.0556
+    },
+    {
+     "word": "technician",
+     "start_err": -0.1256,
+     "end_err": -0.2467
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "203.0.113.45"
+   ],
+   "sensitive_total": 1
+  },
+  {
+   "id": "inaccurate_timestamps",
+   "transcript": "Water utility how can I help there is a leak by a school my number is\n732-555-0186 a crew is on the way",
+   "wer": {
+    "wer": 0.0312,
+    "edits": 1,
+    "reference_tokens": 32
+   },
+   "audio_s": 15.5623,
+   "transcribe_s": 4.528,
+   "word_timing": [
+    {
+     "word": "Water",
+     "start_err": -0.3,
+     "end_err": -0.0633
+    },
+    {
+     "word": "utility",
+     "start_err": -0.1332,
+     "end_err": -0.1501
+    },
+    {
+     "word": "how",
+     "start_err": -0.4001,
+     "end_err": -0.0446
+    },
+    {
+     "word": "can",
+     "start_err": -0.1146,
+     "end_err": -0.1125
+    },
+    {
+     "word": "I",
+     "start_err": -0.1825,
+     "end_err": -0.0184
+    },
+    {
+     "word": "help",
+     "start_err": -0.0884,
+     "end_err": -0.0699
+    },
+    {
+     "word": "There",
+     "start_err": -0.6699,
+     "end_err": -0.0937
+    },
+    {
+     "word": "is",
+     "start_err": -0.1638,
+     "end_err": -0.1387
+    },
+    {
+     "word": "a",
+     "start_err": -0.2088,
+     "end_err": -0.0486
+    },
+    {
+     "word": "leak",
+     "start_err": -0.1186,
+     "end_err": -0.0823
+    },
+    {
+     "word": "by",
+     "start_err": -0.1522,
+     "end_err": -0.0448
+    },
+    {
+     "word": "school",
+     "start_err": -0.0821,
+     "end_err": -0.1295
+    },
+    {
+     "word": "My",
+     "start_err": -0.5795,
+     "end_err": -0.0445
+    },
+    {
+     "word": "number",
+     "start_err": -0.1145,
+     "end_err": -0.1615
+    },
+    {
+     "word": "is",
+     "start_err": -0.2315,
+     "end_err": -0.1465
+    },
+    {
+     "word": "A",
+     "start_err": -0.7036,
+     "end_err": -0.0164
+    },
+    {
+     "word": "crew",
+     "start_err": -0.0864,
+     "end_err": -0.0972
+    },
+    {
+     "word": "is",
+     "start_err": -0.1672,
+     "end_err": -0.0626
+    },
+    {
+     "word": "on",
+     "start_err": -0.1326,
+     "end_err": -0.0529
+    },
+    {
+     "word": "the",
+     "start_err": -0.1229,
+     "end_err": -0.0613
+    },
+    {
+     "word": "way",
+     "start_err": -0.1313,
+     "end_err": -0.0223
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "732-555-0186"
+   ],
+   "sensitive_total": 1
+  },
+  {
+   "id": "stereo",
+   "transcript": "sanitation how can I help my trash was missed my number is five five one five\nfive five zero one two four we will send a truck tomorrow",
+   "wer": {
+    "wer": 0.0,
+    "edits": 0,
+    "reference_tokens": 28
+   },
+   "audio_s": 14.9904,
+   "transcribe_s": 4.534,
+   "word_timing": [
+    {
+     "word": "Sanitation",
+     "start_err": -0.3,
+     "end_err": -0.3037
+    },
+    {
+     "word": "how",
+     "start_err": -0.5537,
+     "end_err": -0.0382
+    },
+    {
+     "word": "can",
+     "start_err": -0.1083,
+     "end_err": -0.1261
+    },
+    {
+     "word": "I",
+     "start_err": -0.1961,
+     "end_err": -0.012
+    },
+    {
+     "word": "help",
+     "start_err": -0.082,
+     "end_err": -0.0235
+    },
+    {
+     "word": "My",
+     "start_err": -0.6235,
+     "end_err": -0.0285
+    },
+    {
+     "word": "trash",
+     "start_err": -0.0985,
+     "end_err": -0.1279
+    },
+    {
+     "word": "was",
+     "start_err": -0.1979,
+     "end_err": -0.1744
+    },
+    {
+     "word": "missed",
+     "start_err": -0.2444,
+     "end_err": -0.0805
+    },
+    {
+     "word": "My",
+     "start_err": -0.5305,
+     "end_err": -0.0555
+    },
+    {
+     "word": "number",
+     "start_err": -0.1255,
+     "end_err": -0.1325
+    },
+    {
+     "word": "is",
+     "start_err": -0.2025,
+     "end_err": -0.1175
+    },
+    {
+     "word": "We",
+     "start_err": -0.5299,
+     "end_err": -0.0649
+    },
+    {
+     "word": "will",
+     "start_err": -0.1349,
+     "end_err": -0.0777
+    },
+    {
+     "word": "send",
+     "start_err": -0.1477,
+     "end_err": -0.11
+    },
+    {
+     "word": "a",
+     "start_err": -0.18,
+     "end_err": -0.0327
+    },
+    {
+     "word": "truck",
+     "start_err": -0.1027,
+     "end_err": -0.1114
+    },
+    {
+     "word": "tomorrow",
+     "start_err": -0.1814,
+     "end_err": -0.2104
+    }
+   ],
+   "sensitive_heard_exactly": [
+    "551-555-0124"
+   ],
+   "sensitive_total": 1
+  }
+ ]
+}

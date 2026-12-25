@@ -19,7 +19,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.audio.alignment import (
-    AudioAlignment, AudioInterval, SpanAlignment, alignment_path_for, assess_span, load_alignment, sha256_bytes, validate_alignment,
+    AudioAlignment, AudioInterval, SpanAlignment, alignment_path_for, assess_span, load_alignment, sha256_bytes, transcript_reliability,
+    validate_alignment,
 )
 from app.audio.spoken import unplanned_repeats
 from app.audio.redact_audio import AudioRedactionOutput, apply_audio_redactions
@@ -55,7 +56,7 @@ EventAction = Literal[
     "SESSION_CREATED", "APPROVED", "REJECTED", "MODIFICATION_PROPOSED", "MODIFICATION_CONFIRMED",
     "REEVALUATION_REQUESTED", "REEVALUATION_COMPLETED", "REEVALUATION_FAILED", "MANUAL_RESOLUTION_REQUIRED",
     "ESCALATION_ACKNOWLEDGED", "MANUAL_REDACTION_PROPOSED", "MANUAL_REDACTION_CONFIRMED", "MANUAL_REDACTION_WITHDRAWN",
-    "FINALIZATION_BLOCKED", "FINALIZED", "AUDIO_INTERVAL_SET",
+    "FINALIZATION_BLOCKED", "FINALIZED", "AUDIO_INTERVAL_SET", "AUDIO_TRANSCRIPT_CONFIRMED",
 ]
 AUDIO_MODE = "silence"  # planned intervals are muted (zeroed) on every channel; "tone" remains available in redact_audio
 
@@ -557,7 +558,28 @@ class ReviewSession(BaseModel):
                 problems.append(f"{label}: {'; '.join(assessed.reasons)}; the span cannot be located in the recording, so set the audio interval manually")
         planned = [(s.start, s.end) for s in plan]
         problems += unplanned_repeats(self.record_text, planned)
+        if spans is None and not self.transcript_confirmed():
+            problems += [f"{r}; listen to the whole recording, add redactions for anything missed, then confirm the transcript review"
+                         for r in transcript_reliability(self.audio.alignment)]
         return intervals, problems
+
+    def transcript_confirmed(self) -> bool:
+        return any(e.action == "AUDIO_TRANSCRIPT_CONFIRMED" for e in self.events)
+
+    def confirm_transcript_review(self, reviewer: str, note: str) -> ReviewEvent:
+        """Record that a reviewer listened to a recording whose transcript was flagged as unreliable."""
+        if not reviewer or not reviewer.strip():
+            raise ReviewError("a reviewer name is required")
+        if self.finalized:
+            raise ReviewError("the session is finalized; no further changes are allowed")
+        if not self.audio:
+            raise ReviewError("this record has no recording")
+        if not note or not note.strip():
+            raise ReviewError("a note is required: say what you listened to and what you added")
+        reasons = transcript_reliability(self.audio.alignment)
+        if not reasons:
+            raise ReviewError("the transcript is not flagged as unreliable; there is nothing to confirm")
+        return self._append(reviewer, "AUDIO_TRANSCRIPT_CONFIRMED", None, {"note": note, "flagged": reasons})
 
     def audio_problems(self) -> list[str]:
         """Reasons the recording cannot be redacted to match the current plan (empty when it can)."""

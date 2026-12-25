@@ -19,7 +19,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.audio.alignment import AlignmentError, assess_span, span_to_interval  # noqa: E402
+from app.audio.alignment import AlignmentError, assess_span, span_to_interval, transcript_reliability  # noqa: E402
 from app.data_loader import PROJECT_ROOT, load_request_record_pairs  # noqa: E402
 from app.review.redact import RedactionSpan  # noqa: E402
 from app.review.report import build_audit_report  # noqa: E402
@@ -193,6 +193,15 @@ def audio_review_panel(session: ReviewSession, reviewer: str) -> None:
         st.markdown(f"- ⚠️ {problem}")
     if session.finalized:
         return
+    flagged = transcript_reliability(a)
+    if flagged and not session.transcript_confirmed():
+        st.error("Unreliable transcript: " + flagged[0] + ". Listen to the whole recording above, add a redaction "
+                 "(and set its interval) for anything the transcript missed, then confirm here.")
+        note = st.text_input("What you listened to and what you added (required)", key="transcript-note")
+        if st.button("Confirm I reviewed the whole recording", key="transcript-confirm"):
+            run_action(session.confirm_transcript_review, reviewer, note)
+    elif flagged:
+        st.caption("Unreliable transcript: a reviewer confirmed listening to the whole recording.")
     interval_editor(session, reviewer, views)
     if st.button("Preview redacted audio", key="preview-audio"):
         try:

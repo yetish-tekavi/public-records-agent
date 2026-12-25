@@ -93,7 +93,7 @@ def test_confident_recognizer_timestamps_are_good_and_padded():
     alignment, text, s, e = asr_alignment()
     a = assess_span(alignment, s, e, text, ["F"])
     assert a.quality == "GOOD" and a.reasons == []
-    assert (a.interval.start_s, a.interval.end_s) == (pytest.approx(0.35), pytest.approx(2.45))  # 0.25 s ASR padding
+    assert (a.interval.start_s, a.interval.end_s) == (pytest.approx(0.1), pytest.approx(2.7))  # 0.5 s ASR padding
 
 
 def test_low_recognizer_probability_is_uncertain():
@@ -260,3 +260,41 @@ def test_overlapping_intervals_merge_and_mute_every_channel():
     assert applied.start_s <= 0.2 and applied.end_s >= 1.1
     assert set(samples[lo:hi]) == {0}
     assert samples[:lo] == original[:lo] and samples[hi:] == original[hi:]
+
+
+# --- whole-transcript reliability ------------------------------------------------------------------
+
+
+def test_unreliable_transcript_blocks_until_a_reviewer_listens(audio_session, isolated_outputs):
+    from app.audio.alignment import transcript_reliability
+
+    session = audio_session("OPRA-TEST-701")
+    phone = approve_phone_reject_rest(session)
+    words = session.audio.alignment.words
+    # Recognizer-style alignment where 40% of words are low-probability, but not the phone number itself.
+    shaky = [w.model_copy(update={"probability": 0.3 if i % 5 in (1, 3) and w.text != "609-555-0173" else 0.9})
+             for i, w in enumerate(words)]
+    session.audio = session.audio.model_copy(update={"alignment": session.audio.alignment.model_copy(
+        update={"words": shaky, "exact": False, "padding_s": 0.5})})
+    [reason] = transcript_reliability(session.audio.alignment)
+    assert "unsure of 40% of the words" in reason
+    blockers = session.finalization_blockers("A4 Tester", True)
+    assert any("listen to the whole recording" in b for b in blockers)
+    assert session.audio_intervals()  # the phone number itself is still planned
+    with pytest.raises(ReviewError, match="note"):
+        session.confirm_transcript_review("A4 Tester", "")
+    event = session.confirm_transcript_review("A4 Tester", "listened to all 60 s; nothing else sensitive")
+    assert event.action == "AUDIO_TRANSCRIPT_CONFIRMED" and event.payload["flagged"] == [reason]
+    assert not any("listen to the whole recording" in b for b in session.finalization_blockers("A4 Tester", True))
+    assert session.finalize("A4 Tester", authorize=True).finalized
+
+
+def test_confident_and_exact_transcripts_are_not_flagged(audio_session):
+    from app.audio.alignment import transcript_reliability
+
+    session = audio_session("OPRA-TEST-701")
+    assert transcript_reliability(session.audio.alignment) == []  # exact synthetic timings
+    with pytest.raises(ReviewError, match="not flagged"):
+        session.confirm_transcript_review("A4 Tester", "nothing to confirm")
+    alignment, _, _, _ = asr_alignment()
+    assert transcript_reliability(alignment) == []

@@ -17,6 +17,7 @@ No status is based on reading the code alone.
 | A4 Spoken PII and alignment | PASS | `tests/test_audio_spoken.py`: 24 passed. Full suite: 387 passed, 0 failed |
 | A5 Four-agent integration | PASS | `tests/test_audio_agents.py`: 4 passed. Full suite: 391 passed, 0 failed. Real end-to-end CPU run: `evidence/a5_end_to_end_cpu_run.txt` |
 | A6 Human review and muting | PASS | `tests/test_audio_redaction.py`: 23 passed, including 2 Streamlit `AppTest` runs of the real app. Full suite: 392 passed, 0 failed |
+| A7 Audio QA and evaluation | PASS | 3-model run on 10 cases (`evaluation/results.json`, `evaluation/evaluation.md`, narrative `evaluation.md`). `tests/test_audio_evaluate.py`: 23 passed. Full suite: 417 passed, 0 failed. Notebook re-executed locally: `evidence/notebook_local_cpu_run_a7.txt`. GPU: BLOCKED (user) |
 
 ## A1: Audio ingestion
 
@@ -235,3 +236,46 @@ No status is based on reading the code alone.
   - A new `AppTest` covers: a degraded alignment shown as *missing* with no interval; the preview
     writing nothing; setting an interval through the form; that interval appearing as
     reviewer-sourced; and finalization still blocked.
+
+## A7: Audio QA and evaluation
+
+- **Dataset (`data/audio_eval/`):** 10 synthetic calls covering every required condition:
+  clearly spoken number, slow digits, multiple occurrences, noise, long pauses, false positives,
+  poor transcription, missing policy evidence, inaccurate timestamps (simulated) and stereo.
+  - The manifest holds exact ground-truth intervals, because each word was synthesized separately.
+  - The rebuild is verified deterministic: same manifest, same audio hashes.
+- **Evaluator (`app/audio/evaluate.py`).** It runs the full pipeline with the real components and
+  measures:
+  - WER;
+  - PII precision and recall;
+  - word and span timestamp error;
+  - redaction coverage and excess muting;
+  - citation validity and whether the expected provision is cited;
+  - escalation correctness;
+  - finalization blockers;
+  - sample-level verification on every channel;
+  - a secondary re-transcription of the redacted audio;
+  - latency and runtime.
+
+  `asr` is a recognizer-only benchmark that the Colab notebook also runs (new cell `8b`).
+- **Results (small.en, CPU):**
+  - WER 0.109; PII precision 1.000, recall 0.909.
+  - **0 silent misses.** 4 items muted, 4 blocked for the reviewer, 3 escalated.
+  - 35/35 citations valid; escalation correct 9/10, and the one miss is a conservative escalation.
+  - Rendered output verified on every case.
+  - tiny.en silently missed 5 numbers; base.en was faster but had a 2.4 s timing outlier.
+  - Details are in `evaluation.md`.
+- **Fixes made because of the evaluation:**
+  1. **Recognizer padding raised from 0.25 s to 0.5 s.** Measured word-end error was p95 0.28 s,
+     max 0.48 s.
+  2. **New whole-transcript reliability check.** The poor-transcription case was a **silent miss**
+     in the first run (the number was never recognised).
+     - A transcript with more than 25% of words below probability 0.5 now blocks finalization
+       until a reviewer listens and confirms, with a note (`AUDIO_TRANSCRIPT_CONFIRMED`).
+     - The UI has a confirmation control.
+     - Two new tests cover it.
+  - Both thresholds were set on this data; this is stated as a limitation.
+- **WhisperX not added.** With 0.5 s padding, faster-whisper's word timestamps covered every
+  unshifted PII interval in full. The reasoning is in `evaluation.md`.
+- **Known gap:** a uniform timestamp shift is not detected by the quality checks. It is documented,
+  with a possible boundary-energy check for the future.

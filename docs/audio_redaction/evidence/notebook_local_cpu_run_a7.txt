@@ -1,0 +1,104 @@
+--- cell cell-02 ---
+Python 3.14.7 | Colab: False | GPU: none (CPU fallback)
+    (0.0 s)
+--- cell cell-04 ---
+work folder: C:\Projects\cmu\capstone\public-records-agent\outputs\notebook_run_a7
+    (0.0 s)
+--- cell cell-06 ---
+repository: c:\Projects\cmu\capstone\public-records-agent | commit: 1413b1dca7da937e94a9538e02dc4d434aa5cbc7
+    (0.1 s)
+--- cell cell-08 ---
+faster-whisper 1.2.1 | ctranslate2 4.9.5 | CUDA devices 0
+    (0.6 s)
+--- cell cell-10 ---
+loaded small.en on cpu (int8) in 3.4 s
+    (3.4 s)
+--- cell cell-12 ---
+TEST-801 data\audio\recordings\record_701.wav
+TEST-802 data\audio\recordings\record_702.wav
+TEST-803 data\audio_eval\recordings\background_noise.wav
+TEST-804 data\audio_eval\recordings\clear_phone.wav
+TEST-805 data\audio_eval\recordings\false_positive.wav
+TEST-806 data\audio_eval\recordings\inaccurate_timestamps.wav
+TEST-807 data\audio_eval\recordings\long_pauses.wav
+TEST-808 data\audio_eval\recordings\missing_policy_evidence.wav
+TEST-809 data\audio_eval\recordings\multiple_pii.wav
+TEST-810 data\audio_eval\recordings\poor_transcription.wav
+TEST-811 data\audio_eval\recordings\slow_digits.wav
+TEST-812 data\audio_eval\recordings\stereo.wav
+    (0.0 s)
+--- cell cell-14 ---
+TEST-801 record_701.wav: done (9.727 s for 30.8 s of audio)
+TEST-802 record_702.wav: done (9.406 s for 29.4 s of audio)
+TEST-803 background_noise.wav: done (4.904 s for 15.6 s of audio)
+TEST-804 clear_phone.wav: done (5.279 s for 19.3 s of audio)
+TEST-805 false_positive.wav: done (4.789 s for 17.5 s of audio)
+TEST-806 inaccurate_timestamps.wav: done (4.55 s for 15.6 s of audio)
+TEST-807 long_pauses.wav: done (4.764 s for 18.8 s of audio)
+TEST-808 missing_policy_evidence.wav: done (4.656 s for 15.4 s of audio)
+TEST-809 multiple_pii.wav: done (4.899 s for 19.5 s of audio)
+TEST-810 poor_transcription.wav: done (4.551 s for 8.1 s of audio)
+TEST-811 slow_digits.wav: done (4.372 s for 21.1 s of audio)
+TEST-812 stereo.wav: done (4.429 s for 15.0 s of audio)
+    (66.9 s)
+--- cell cell-16 ---
+{
+ "device": "cpu",
+ "compute_type": "int8",
+ "gpu": null,
+ "model": "small.en",
+ "model_load_s": 3.371,
+ "files": 12,
+ "measured_files": 12,
+ "audio_s": 226.06,
+ "transcribe_s": 66.33,
+ "real_time_factor": 0.2934
+}
+    (0.0 s)
+--- cell cell-18 ---
+{
+ "cases": 10,
+ "wer_pooled": 0.1088,
+ "sensitive_heard_exactly": "10/11",
+ "matched_words": 172,
+ "abs_start_err": {
+  "n": 172,
+  "mean": 0.2218,
+  "median": 0.1691,
+  "p95": 0.6788,
+  "max": 0.8845,
+  "min": 0.0009
+ },
+ "abs_end_err": {
+  "n": 172,
+  "mean": 0.1186,
+  "median": 0.1017,
+  "p95": 0.2788,
+  "max": 0.4845,
+  "min": 0.0001
+ },
+ "padding_needed_start": {
+  "n": 172,
+  "mean": 0.0048,
+  "median": 0.0,
+  "p95": 0.0096,
+  "max": 0.2015,
+  "min": 0.0
+ },
+ "padding_needed_end": {
+  "n": 172,
+  "mean": 0.115,
+  "median": 0.0992,
+  "p95": 0.2788,
+  "max": 0.4845,
+  "min": 0.0
+ },
+ "audio_s": 165.81,
+ "transcribe_s": 47.47,
+ "real_time_factor": 0.2863
+}
+    (47.7 s)
+--- cell cell-20 ---
+archive: C:\Projects\cmu\capstone\public-records-agent\outputs\pra_audio_artifacts_20261224-192745.zip
+    (0.1 s)
+ALL CELLS COMPLETED
