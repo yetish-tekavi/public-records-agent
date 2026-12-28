@@ -1,0 +1,18 @@
+{
+  "request_id": "OPRA-TEST-701",
+  "record_id": "TEST-701",
+  "requires_redaction": true,
+  "findings": [
+    {
+      "finding_id": "TEST-701-F01",
+      "record_id": "TEST-701",
+      "category": "PHONE_NUMBER",
+      "text": "609-555-0173",
+      "start": 242,
+      "end": 254,
+      "detector": "ground_truth",
+      "confidence": 1.0
+    }
+  ],
+  "notes": "Personal callback number spoken by the caller; OPRA names personal telephone numbers directly."
+}

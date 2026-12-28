@@ -18,7 +18,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.data_loader import PROJECT_ROOT
+from app.audio.alignment import (
+    AudioAlignment, AudioInterval, SpanAlignment, alignment_path_for, assess_span, load_alignment, sha256_bytes, transcript_reliability,
+    validate_alignment,
+)
+from app.audio.spoken import unplanned_repeats
+from app.audio.redact_audio import AudioRedactionOutput, apply_audio_redactions
+from app.data_loader import PROJECT_ROOT, DataLoadError, load_record
 from app.review.redact import RedactionOutput, RedactionSpan, apply_redactions, sha256_text, validate_spans
 from app.schemas import PolicyChunk, RedactionAction, RedactionRecommendation, SensitiveDataFinding
 from app.workflows.state import RequestContext, ToTResult
@@ -50,8 +56,9 @@ EventAction = Literal[
     "SESSION_CREATED", "APPROVED", "REJECTED", "MODIFICATION_PROPOSED", "MODIFICATION_CONFIRMED",
     "REEVALUATION_REQUESTED", "REEVALUATION_COMPLETED", "REEVALUATION_FAILED", "MANUAL_RESOLUTION_REQUIRED",
     "ESCALATION_ACKNOWLEDGED", "MANUAL_REDACTION_PROPOSED", "MANUAL_REDACTION_CONFIRMED", "MANUAL_REDACTION_WITHDRAWN",
-    "FINALIZATION_BLOCKED", "FINALIZED",
+    "FINALIZATION_BLOCKED", "FINALIZED", "AUDIO_INTERVAL_SET", "AUDIO_TRANSCRIPT_CONFIRMED",
 ]
+AUDIO_MODE = "silence"  # planned intervals are muted (zeroed) on every channel; "tone" remains available in redact_audio
 
 
 class ManualRedaction(BaseModel):
@@ -63,6 +70,32 @@ class ManualRedaction(BaseModel):
     reason: str
     proposed_by: str
     status: Literal["PROPOSED", "CONFIRMED", "WITHDRAWN"]
+
+
+class AudioAttachment(BaseModel):
+    """The recording a transcript record was made from, with its word alignment (captured at session creation)."""
+
+    audio_path: str
+    audio_sha256: str
+    alignment: AudioAlignment
+
+
+class AudioFindingView(BaseModel):
+    """One finding (or reviewer redaction) as it applies to the recording."""
+
+    finding_id: str
+    category: str
+    char_start: int
+    char_end: int
+    text: str
+    alignment_quality: Literal["GOOD", "UNCERTAIN", "MISSING"]
+    alignment_reasons: list[str]
+    proposed_interval: tuple[float, float] | None  # computed from the alignment (shown even when uncertain)
+    interval: tuple[float, float] | None  # what would be muted: reviewer-set, or GOOD alignment; None = needs a reviewer
+    interval_source: Literal["reviewer", "alignment"] | None
+    transcription_source: str
+    policy_evidence: list[str]
+    review_status: str
 
 
 class ReviewError(ValueError):
@@ -131,6 +164,9 @@ class FinalizationResult(BaseModel):
     derivative_path: str | None = None
     derivative_sha256: str | None = None
     redaction: RedactionOutput | None = None
+    audio_derivative_path: str | None = None
+    audio_derivative_sha256: str | None = None
+    audio_redaction: AudioRedactionOutput | None = None
 
 
 class ReviewSession(BaseModel):
@@ -145,6 +181,7 @@ class ReviewSession(BaseModel):
     items: list[ReviewItem]
     session_escalations: list[SessionEscalation] = Field(default_factory=list)
     workflow: dict[str, Any] = Field(default_factory=dict)
+    audio: AudioAttachment | None = None
     events: list[ReviewEvent] = Field(default_factory=list)
 
     # --- construction -------------------------------------------------------
@@ -169,6 +206,7 @@ class ReviewSession(BaseModel):
         finding_ids = {f.finding_id for f in findings}
         general = [e for e in state.get("escalations", []) if not any(e.startswith(fid) for fid in finding_ids)]
         file_bytes = Path(record_path).read_bytes()
+        audio = attach_audio(Path(record_path), state["record_text"])
         session = cls(
             session_id=f"{state['request'].request_id}-{uuid.uuid4().hex[:8]}", created_at=now(), request=state["request"],
             record_id=state["request"].record_id, record_path=str(record_path), record_text=state["record_text"],
@@ -182,8 +220,12 @@ class ReviewSession(BaseModel):
                 "record_analysis_status": state["record_analysis"].status if state.get("record_analysis") else None,
                 "completion_at_handoff": getattr(state.get("completion"), "value", state.get("completion")),
             },
+            audio=audio,
         )
-        session._append(actor, "SESSION_CREATED", None, {"findings": [f.finding_id for f in findings], "source_text_sha256": session.source_text_sha256})
+        created = {"findings": [f.finding_id for f in findings], "source_text_sha256": session.source_text_sha256}
+        if audio:
+            created["source_audio_sha256"] = audio.audio_sha256
+        session._append(actor, "SESSION_CREATED", None, created)
         return session
 
     # --- append-only events -----------------------------------------------------
@@ -436,33 +478,198 @@ class ReviewSession(BaseModel):
             reasons.append("the review event log failed its integrity check")
         if hashlib.sha256(Path(self.record_path).read_bytes()).hexdigest() != self.source_file_sha256:
             reasons.append("the source record file changed after analysis")
+        if self.audio:
+            reasons += [f"audio: {e}" for e in self.audio_problems()]
         return reasons
+
+    # --- audio ------------------------------------------------------------------------
+
+    def audio_overrides(self) -> dict[str, dict[str, Any]]:
+        """Reviewer-set intervals per finding or reviewer-redaction id (the latest event wins)."""
+        current: dict[str, dict[str, Any]] = {}
+        for e in self.events:
+            if e.action == "AUDIO_INTERVAL_SET":
+                current[e.payload["target"]] = e.payload | {"reviewer": e.actor, "at": e.timestamp}
+        return current
+
+    def set_audio_interval(self, target: str, reviewer: str, start_s: float, end_s: float, reason: str) -> ReviewEvent:
+        """Record the exact time range a reviewer wants muted for a finding (or reviewer redaction).
+
+        Required when timestamps are MISSING or UNCERTAIN, and allowed for any target. Used as given: no
+        padding is added to a reviewer's interval. Stored as an append-only event, like every decision.
+        """
+        if not reviewer or not reviewer.strip():
+            raise ReviewError("a reviewer name is required")
+        if self.finalized:
+            raise ReviewError("the session is finalized; no further changes are allowed")
+        if not self.audio:
+            raise ReviewError("this record has no recording")
+        if not reason or not reason.strip():
+            raise ReviewError("a reason is required to set an audio interval")
+        targets = {it.finding.finding_id for it in self.items} | {m.manual_id for m in self.manual_redactions()}
+        if target not in targets:
+            raise ReviewError(f"unknown finding or reviewer redaction {target}")
+        duration = self.audio.alignment.duration_s
+        if not (0 <= start_s < end_s <= duration):
+            raise ReviewError(f"interval {start_s}-{end_s} s must satisfy 0 <= start < end <= {duration} s")
+        proposed = self._proposed_span_alignment(target)
+        return self._append(reviewer, "AUDIO_INTERVAL_SET", target if target in {it.finding.finding_id for it in self.items} else None,
+                            {"target": target, "start_s": round(float(start_s), 4), "end_s": round(float(end_s), 4), "reason": reason,
+                             "proposed": proposed.model_dump() if proposed else None})
+
+    def _target_span(self, target: str) -> tuple[int, int] | None:
+        for it in self.items:
+            if it.finding.finding_id == target:
+                state = self.item_state(target)
+                if state.status is ItemStatus.MODIFIED and state.modification:
+                    return min(s.start for s in state.modification), max(s.end for s in state.modification)
+                return it.finding.start, it.finding.end
+        m = next((m for m in self.manual_redactions() if m.manual_id == target), None)
+        return (m.span.start, m.span.end) if m else None
+
+    def _proposed_span_alignment(self, target: str) -> SpanAlignment | None:
+        span = self._target_span(target)
+        return assess_span(self.audio.alignment, span[0], span[1], self.record_text, [target]) if span and self.audio else None
+
+    def audio_plan(self, spans: list[RedactionSpan] | None = None) -> tuple[list[AudioInterval], list[str]]:
+        """Mute intervals for the plan, and the reasons any planned span cannot be muted yet.
+
+        A reviewer interval replaces the computed one. Otherwise GOOD alignments give padded intervals, while
+        UNCERTAIN and MISSING alignments give no interval and a blocker until a reviewer sets one.
+        """
+        if not self.audio:
+            return [], []
+        plan = self.redaction_plan() if spans is None else spans
+        overrides = self.audio_overrides()
+        intervals, problems = [], []
+        for s in plan:
+            override = next((overrides[f] for f in s.finding_ids if f in overrides), None)
+            if override:
+                intervals.append(AudioInterval(start_s=override["start_s"], end_s=override["end_s"], char_start=s.start,
+                                               char_end=s.end, finding_ids=s.finding_ids))
+                continue
+            assessed = assess_span(self.audio.alignment, s.start, s.end, self.record_text, s.finding_ids)
+            label = ", ".join(s.finding_ids) or f"[{s.start}:{s.end}]"
+            if assessed.quality == "GOOD":
+                intervals.append(assessed.interval)
+            elif assessed.quality == "UNCERTAIN":
+                problems.append(f"{label}: timestamps are uncertain ({'; '.join(assessed.reasons)}); confirm or set the audio interval")
+            else:
+                problems.append(f"{label}: {'; '.join(assessed.reasons)}; the span cannot be located in the recording, so set the audio interval manually")
+        planned = [(s.start, s.end) for s in plan]
+        problems += unplanned_repeats(self.record_text, planned)
+        if spans is None and not self.transcript_confirmed():
+            problems += [f"{r}; listen to the whole recording, add redactions for anything missed, then confirm the transcript review"
+                         for r in transcript_reliability(self.audio.alignment)]
+        return intervals, problems
+
+    def transcript_confirmed(self) -> bool:
+        return any(e.action == "AUDIO_TRANSCRIPT_CONFIRMED" for e in self.events)
+
+    def confirm_transcript_review(self, reviewer: str, note: str) -> ReviewEvent:
+        """Record that a reviewer listened to a recording whose transcript was flagged as unreliable."""
+        if not reviewer or not reviewer.strip():
+            raise ReviewError("a reviewer name is required")
+        if self.finalized:
+            raise ReviewError("the session is finalized; no further changes are allowed")
+        if not self.audio:
+            raise ReviewError("this record has no recording")
+        if not note or not note.strip():
+            raise ReviewError("a note is required: say what you listened to and what you added")
+        reasons = transcript_reliability(self.audio.alignment)
+        if not reasons:
+            raise ReviewError("the transcript is not flagged as unreliable; there is nothing to confirm")
+        return self._append(reviewer, "AUDIO_TRANSCRIPT_CONFIRMED", None, {"note": note, "flagged": reasons})
+
+    def audio_problems(self) -> list[str]:
+        """Reasons the recording cannot be redacted to match the current plan (empty when it can)."""
+        path = Path(self.audio.audio_path)
+        if not path.exists():
+            return [f"the recording {path.name} is missing"]
+        audio_bytes = path.read_bytes()
+        if sha256_bytes(audio_bytes) != self.audio.audio_sha256:
+            return ["the recording changed after analysis"]
+        errors = validate_alignment(self.audio.alignment, self.record_text, audio_bytes)
+        return errors or self.audio_plan()[1]
+
+    def audio_intervals(self, spans: list[RedactionSpan] | None = None) -> list[AudioInterval]:
+        """Time ranges of the recording the plan (or the given spans) would mute; spans that cannot be muted yet are skipped."""
+        return self.audio_plan(spans)[0]
+
+    def audio_findings(self) -> list[AudioFindingView]:
+        """Every finding and reviewer redaction with its audio interval, alignment quality, evidence and status."""
+        if not self.audio:
+            return []
+        overrides = self.audio_overrides()
+        source = self.audio.alignment.source_transcription_sha256
+        views = []
+        for state in self.states():
+            f = self.item(state.finding_id).finding
+            views.append(self._view(state.finding_id, f.category.value, state.status.value,
+                                    [f"{r.citation} | {r.source_url} ({r.chunk_id})" for r in state.recommendation.policy_references], overrides, source))
+        for m in self.manual_redactions():
+            if m.status != "WITHDRAWN":
+                views.append(self._view(m.manual_id, m.category, f"REVIEWER_{m.status}", [], overrides, source))
+        return views
+
+    def _view(self, target, category, status, evidence, overrides, source) -> AudioFindingView:
+        start, end = self._target_span(target)
+        assessed = assess_span(self.audio.alignment, start, end, self.record_text, [target])
+        override = overrides.get(target)
+        interval = ((override["start_s"], override["end_s"]) if override
+                    else (assessed.interval.start_s, assessed.interval.end_s) if assessed.interval and assessed.quality == "GOOD" else None)
+        return AudioFindingView(finding_id=target, category=category, char_start=start, char_end=end, text=self.record_text[start:end],
+                                alignment_quality=assessed.quality, alignment_reasons=assessed.reasons,
+                                proposed_interval=(assessed.interval.start_s, assessed.interval.end_s) if assessed.interval else None,
+                                interval=interval, interval_source="reviewer" if override else ("alignment" if interval else None),
+                                transcription_source=source or self.audio.alignment.aligner, policy_evidence=evidence, review_status=status)
+
+    def preview_audio(self) -> AudioRedactionOutput:
+        """The redacted recording the current plan would produce, in memory only: nothing is written or logged."""
+        if not self.audio:
+            raise ReviewError("this record has no recording")
+        return apply_audio_redactions(Path(self.audio.audio_path).read_bytes(), self.audio_intervals(), mode=AUDIO_MODE,
+                                      expected_sha256=self.audio.audio_sha256)
 
     def finalize(self, reviewer: str, authorize: bool, output_dir: Path | None = None) -> FinalizationResult:
         output_dir = output_dir or DERIVATIVE_DIR
         reasons = self.finalization_blockers(reviewer, authorize)
         plan = self.redaction_plan()
         redaction = None
+        audio_redaction = None
         if not reasons:
             redaction = apply_redactions(self.record_text, plan, expected_sha256=self.source_text_sha256)
             reasons += [f"validation: {e}" for e in redaction.errors]
+        if not reasons and self.audio:  # both derivatives are built and validated before either is written
+            audio_redaction = apply_audio_redactions(Path(self.audio.audio_path).read_bytes(), self.audio_intervals(plan),
+                                                     mode=AUDIO_MODE, expected_sha256=self.audio.audio_sha256)
+            reasons += [f"audio validation: {e}" for e in audio_redaction.errors]
         if reasons:
             if not self.finalized:
                 self._append(reviewer or "unknown", "FINALIZATION_BLOCKED", None, {"reasons": reasons})
-            return FinalizationResult(finalized=False, reasons=reasons, plan=plan, redaction=redaction)
+            return FinalizationResult(finalized=False, reasons=reasons, plan=plan, redaction=redaction, audio_redaction=audio_redaction)
 
         folder = output_dir / self.request.request_id
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"{self.record_id}.redacted.{redaction.output_sha256[:12]}.txt"
-        if path.resolve() == Path(self.record_path).resolve():
+        audio_path = folder / f"{self.record_id}.redacted.{audio_redaction.output_sha256[:12]}.wav" if audio_redaction else None
+        if path.resolve() == Path(self.record_path).resolve() or (audio_path and audio_path.resolve() == Path(self.audio.audio_path).resolve()):
             raise ReviewError("refusing to overwrite the original record")
         path.write_text(redaction.text, encoding="utf-8")
-        self._append(reviewer, "FINALIZED", None, {
-            "authorized_by": reviewer, "derivative_path": str(path.relative_to(PROJECT_ROOT)).replace("\\", "/") if path.is_relative_to(PROJECT_ROOT) else str(path),
+        payload = {
+            "authorized_by": reviewer, "derivative_path": _display_path(path),
             "derivative_sha256": redaction.output_sha256, "source_text_sha256": self.source_text_sha256,
             "plan": [s.model_dump() for s in redaction.applied], "published": False,
-        })
-        return FinalizationResult(finalized=True, plan=plan, derivative_path=str(path), derivative_sha256=redaction.output_sha256, redaction=redaction)
+        }
+        if audio_redaction:
+            audio_path.write_bytes(audio_redaction.data)
+            payload |= {"audio_derivative_path": _display_path(audio_path), "audio_derivative_sha256": audio_redaction.output_sha256,
+                        "source_audio_sha256": self.audio.audio_sha256, "audio_mode": audio_redaction.mode,
+                        "audio_intervals": [a.model_dump() for a in audio_redaction.applied]}
+        self._append(reviewer, "FINALIZED", None, payload)
+        return FinalizationResult(finalized=True, plan=plan, derivative_path=str(path), derivative_sha256=redaction.output_sha256, redaction=redaction,
+                                  audio_derivative_path=str(audio_path) if audio_path else None,
+                                  audio_derivative_sha256=audio_redaction.output_sha256 if audio_redaction else None, audio_redaction=audio_redaction)
 
     # --- persistence ----------------------------------------------------------------
 
@@ -479,3 +686,29 @@ class ReviewSession(BaseModel):
         if not session.verify_chain():
             raise ReviewError(f"{path}: review event log failed its integrity check")
         return session
+
+
+def _display_path(path: Path) -> str:
+    return str(path.relative_to(PROJECT_ROOT)).replace("\\", "/") if path.is_relative_to(PROJECT_ROOT) else str(path)
+
+
+def attach_audio(record_path: Path, record_text: str) -> AudioAttachment | None:
+    """The recording declared by the record's ``Audio File`` header, or None for a text-only record.
+
+    A declared recording that is missing or has no alignment is an error: the transcript must not be
+    reviewed and released as if the recording did not exist.
+    """
+    try:
+        record = load_record(record_path)
+    except DataLoadError:
+        return None  # not a dataset record file (e.g. an ad-hoc text); text-only
+    if not record.audio_file:
+        return None
+    audio_path = (record_path.parent.parent / record.audio_file).resolve()
+    alignment_path = alignment_path_for(audio_path)
+    if not audio_path.exists() or not alignment_path.exists():
+        raise ReviewError(f"{record_path.name} declares recording {record.audio_file}, but it or its alignment file is missing")
+    alignment = load_alignment(alignment_path)
+    if alignment.record_id != record.record_id or alignment.audio_file != audio_path.name:
+        raise ReviewError(f"{alignment_path.name} is for {alignment.record_id}/{alignment.audio_file}, not {record.record_id}/{audio_path.name}")
+    return AudioAttachment(audio_path=str(audio_path), audio_sha256=sha256_bytes(audio_path.read_bytes()), alignment=alignment)

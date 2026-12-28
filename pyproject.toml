@@ -5,6 +5,7 @@ addopts = "-ra"
 markers = [
     "semantic_model: needs the all-MiniLM-L6-v2 embedding model (downloaded on first use)",
     "integration: starts real subprocesses (e.g. the MCP server)",
+    "asr_model: needs faster-whisper and a cached Whisper model (skipped otherwise; never downloads)",
 ]
 filterwarnings = [
     "ignore::DeprecationWarning:chromadb.*",

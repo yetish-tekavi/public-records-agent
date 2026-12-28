@@ -1,0 +1,104 @@
+{
+  "description": "Synthetic audio evaluation set (Checkpoint A7). All people, numbers and places are fictional; phone numbers use the 555-01xx range reserved for fiction, the IP address is from 203.0.113.0/24 (RFC 5737 documentation range). Each case is rendered word by word with Windows System.Speech, so ground-truth intervals are exact. Expected actions are what a careful custodian would want under the indexed OPRA/GRC policy text: personal phone numbers are redacted (N.J.S.A. 47:1A-1.1), names need a privacy judgment, IP addresses have no policy basis in the corpus.",
+  "cases": [
+    {
+      "id": "clear_phone", "record_id": "TEST-971", "condition": "clearly spoken personal phone number",
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Public works, how can I help you?"},
+        {"speaker": "Caller", "text": "A storm drain near the library is blocked. You can reach me at 732-555-0148."},
+        {"speaker": "Dispatcher", "text": "Thank you. A crew will look at it today."}
+      ],
+      "sensitive": [{"text": "732-555-0148", "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}]
+    },
+    {
+      "id": "slow_digits", "record_id": "TEST-972", "condition": "digits spoken slowly, one at a time",
+      "lines": [
+        {"speaker": "Dispatcher", "text": "What number should the inspector call?"},
+        {"speaker": "Caller", "text": "My number is 8, 5, 6, 5, 5, 5, 0, 1, 9, 2.", "rate": -5, "pause_scale": 1.6},
+        {"speaker": "Dispatcher", "text": "Got it, thank you."}
+      ],
+      "sensitive": [{"text": "8, 5, 6, 5, 5, 5, 0, 1, 9, 2", "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}]
+    },
+    {
+      "id": "multiple_pii", "record_id": "TEST-973", "condition": "multiple PII occurrences (number said twice, plus a name)",
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Who am I speaking with?"},
+        {"speaker": "Caller", "text": "This is Delia Marchetti. My cell is 201-555-0133."},
+        {"speaker": "Dispatcher", "text": "Could you repeat the number?"},
+        {"speaker": "Caller", "text": "Sure, it is 201-555-0133."}
+      ],
+      "sensitive": [
+        {"text": "Delia Marchetti", "category": "PERSON_NAME", "expected_action": "HUMAN_REVIEW_REQUIRED"},
+        {"text": "201-555-0133", "occurrence": 1, "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"},
+        {"text": "201-555-0133", "occurrence": 2, "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}
+      ]
+    },
+    {
+      "id": "background_noise", "record_id": "TEST-974", "condition": "background noise (white noise, 8 dB SNR)",
+      "render": {"noise_snr_db": 8, "noise_seed": 74},
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Township clerk's office."},
+        {"speaker": "Caller", "text": "I am calling about the permit. My number is 973-555-0161."},
+        {"speaker": "Dispatcher", "text": "We will call you back this afternoon."}
+      ],
+      "sensitive": [{"text": "973-555-0161", "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}]
+    },
+    {
+      "id": "long_pauses", "record_id": "TEST-975", "condition": "long pauses between words",
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Go ahead, caller.", "pause_scale": 3},
+        {"speaker": "Caller", "text": "The number to call is 609-555-0177, after six.", "pause_scale": 4},
+        {"speaker": "Dispatcher", "text": "Understood.", "pause_scale": 3}
+      ],
+      "sensitive": [{"text": "609-555-0177", "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}]
+    },
+    {
+      "id": "false_positive", "record_id": "TEST-976", "condition": "numbers that are not personal information",
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Road department."},
+        {"speaker": "Caller", "text": "Work order 20260417 needs 15 cones and 3 barricades. Ticket 4471 is closed."},
+        {"speaker": "Dispatcher", "text": "Thanks, I will update the order."}
+      ],
+      "sensitive": []
+    },
+    {
+      "id": "poor_transcription", "record_id": "TEST-977", "condition": "fast speech in heavy noise (poor transcription expected)",
+      "render": {"noise_snr_db": 2, "noise_seed": 77},
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Parks department, go ahead."},
+        {"speaker": "Caller", "text": "Call me back at 862-555-0119 after five.", "rate": 7},
+        {"speaker": "Dispatcher", "text": "Will do."}
+      ],
+      "sensitive": [{"text": "862-555-0119", "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}]
+    },
+    {
+      "id": "missing_policy_evidence", "record_id": "TEST-978", "condition": "PII with no policy basis in the corpus (IP address)",
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Library help desk."},
+        {"speaker": "Caller", "text": "The kiosk shows IP address 203.0.113.45 on the error screen."},
+        {"speaker": "Dispatcher", "text": "I will pass that to the technician."}
+      ],
+      "sensitive": [{"text": "203.0.113.45", "category": "IP_ADDRESS", "expected_action": "HUMAN_REVIEW_REQUIRED"}]
+    },
+    {
+      "id": "inaccurate_timestamps", "record_id": "TEST-979", "condition": "recognizer timestamps shifted 0.6 s late (simulated after transcription)",
+      "timestamp_shift_s": 0.6,
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Water utility, how can I help?"},
+        {"speaker": "Caller", "text": "There is a leak by the school. My number is 732-555-0186."},
+        {"speaker": "Dispatcher", "text": "A crew is on the way."}
+      ],
+      "sensitive": [{"text": "732-555-0186", "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}]
+    },
+    {
+      "id": "stereo", "record_id": "TEST-980", "condition": "stereo recording (dispatcher left, caller right)",
+      "render": {"stereo": true},
+      "lines": [
+        {"speaker": "Dispatcher", "text": "Sanitation, how can I help?"},
+        {"speaker": "Caller", "text": "My trash was missed. My number is 551-555-0124."},
+        {"speaker": "Dispatcher", "text": "We will send a truck tomorrow."}
+      ],
+      "sensitive": [{"text": "551-555-0124", "category": "PHONE_NUMBER", "expected_action": "REDACT", "expected_citation": "47:1A-1.1"}]
+    }
+  ]
+}

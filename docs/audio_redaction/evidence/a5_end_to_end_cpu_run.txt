@@ -1,0 +1,16 @@
+python 3.14.7 on Windows 10; recording data\audio\recordings\record_701.wav
+transcribed+aligned in 13.8 s; model small.en cpu/int8
+record type: audio_transcript
+transcript:
+  Township Public Works, how can I help you?
+  The street light in front of the library has been out for a week.
+  Can I get a call back number in case the crew has questions?
+  Sure, my personal phone number is 609-555-0173.
+  Thank you. A crew will check the light tomorrow morning.
+detector: presidio-analyzer/en_core_web_md
+  finding TEST-961-P01 PHONE_NUMBER '609-555-0173' [204:216] score=0.75 via presidio:PHONE_NUMBER
+workflow in 1.8 s; transitions: ['orchestrator_start', 'record_analysis', 'policy_research', 'evidence_merge', 'compliance_qa', 'evidence_decision', 'finalize_recommendations']
+qa decisions: {'TEST-961-P01': 'CLEAR'} | tot ran: False
+  rec TEST-961-P01: REDACT; citations: ['Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5', 'OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying informa', 'The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 – ', 'Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5', 'Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5']
+  audio TEST-961-P01 PHONE_NUMBER '609-555-0173': quality=GOOD interval=(20.49, 24.95) reasons=[] status=PENDING
+finalization blockers before any review: ['TEST-961-P01 is not resolved (status PENDING)']

@@ -25,6 +25,7 @@ class RecordType(str, Enum):
     CALL_TRANSCRIPT = "call_transcript"
     INCIDENT_REPORT = "incident_report"
     INSPECTION_LOG = "inspection_log"
+    AUDIO_TRANSCRIPT = "audio_transcript"  # machine transcript of a recording (speech recognition)
 
 
 class SensitiveCategory(str, Enum):
@@ -68,6 +69,7 @@ class PublicRecord(StrictModel):
     text: str = Field(min_length=1)
     synthetic: Literal[True]
     source_file: str | None = None
+    audio_file: str | None = None  # recording of this transcript, relative to the dataset folder
 
 
 class SensitiveDataFinding(StrictModel):

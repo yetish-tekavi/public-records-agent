@@ -19,17 +19,21 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.data_loader import PROJECT_ROOT, load_review_cases  # noqa: E402
+from app.audio.alignment import AlignmentError, assess_span, span_to_interval, transcript_reliability  # noqa: E402
+from app.data_loader import PROJECT_ROOT, load_request_record_pairs  # noqa: E402
 from app.review.redact import RedactionSpan  # noqa: E402
 from app.review.report import build_audit_report  # noqa: E402
-from app.review.session import SESSION_DIR, ItemStatus, ReevaluationRequest, ReviewError, ReviewSession  # noqa: E402
+from app.review.session import SESSION_DIR, AudioFindingView, ItemStatus, ReevaluationRequest, ReviewError, ReviewSession  # noqa: E402
 from app.schemas import RedactionAction, SensitiveCategory  # noqa: E402
 
 DATASETS = {
     "Milestone 4 scenarios": PROJECT_ROOT / "data" / "milestone_4",
     "Core synthetic dataset": PROJECT_ROOT / "data",
     "Checkpoint 3.1": PROJECT_ROOT / "data" / "checkpoint_3_1",
+    "Audio recordings": PROJECT_ROOT / "data" / "audio",
 }
+IMPORTED_AUDIO = PROJECT_ROOT / "outputs" / "audio_dataset"  # recordings transcribed by the pipeline or Colab, then imported
+QUALITY_LABEL = {"GOOD": "🟢 good", "UNCERTAIN": "🟠 uncertain", "MISSING": "🔴 missing"}
 STATUS_LABEL = {
     ItemStatus.PENDING: "🟡 pending", ItemStatus.APPROVED: "🟢 approved", ItemStatus.MODIFIED: "🔵 modified",
     ItemStatus.MODIFICATION_UNCONFIRMED: "🔵 modified (spans not confirmed)", ItemStatus.REJECTED: "⚪ rejected",
@@ -61,6 +65,7 @@ def run_action(fn, *args, **kwargs):
         st.session_state["flash"] = ("error", str(exc))
         st.rerun()  # show the refusal immediately
     save(st.session_state["session"])
+    st.session_state.pop("preview", None)  # a preview is only valid for the plan it was rendered from
     st.session_state["flash"] = ("success", "Recorded.")
     st.rerun()
 
@@ -72,21 +77,25 @@ def sidebar() -> str:
     st.sidebar.header("Reviewer")
     reviewer = st.sidebar.text_input("Your name (recorded with every action)", key="reviewer")
     st.sidebar.header("Start a review")
-    dataset = st.sidebar.selectbox("Dataset", list(DATASETS), key="dataset")
-    data_dir = DATASETS[dataset]
-    cases = {c.request.request_id: c for c in load_review_cases(data_dir)}
+    datasets = dict(DATASETS)
+    if (IMPORTED_AUDIO / "synthetic_requests").exists():
+        datasets["Imported recordings (audio pipeline)"] = IMPORTED_AUDIO
+    dataset = st.sidebar.selectbox("Dataset", list(datasets), key="dataset")
+    data_dir = datasets[dataset]
+    cases = {request.request_id: (request, record) for request, record in load_request_record_pairs(data_dir)}
     request_id = st.sidebar.selectbox("Synthetic request", list(cases), key="request_id")
     if st.sidebar.button("Run agent analysis", key="run-analysis"):
         from app.workflows.runner import start
 
-        case = cases[request_id]
+        request, record = cases[request_id]
         with st.spinner("Running the multi-agent workflow ..."):
-            run = asyncio.run(start(get_orchestrator(str(data_dir)), case.request, case.record))
+            run = asyncio.run(start(get_orchestrator(str(data_dir)), request, record))
         record_path = next(p for p in (data_dir / "synthetic_records").glob("record_*.txt")
-                           if p.read_text(encoding="utf-8").startswith(f"Record ID: {case.record.record_id}"))
+                           if p.read_text(encoding="utf-8").startswith(f"Record ID: {record.record_id}"))
         session = ReviewSession.from_workflow(run.state, record_path, actor="orchestrator")
         st.session_state["data_dir"] = str(data_dir)
         save(session)
+        st.session_state.pop("preview", None)
         st.rerun()
     saved = sorted(SESSION_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True) if SESSION_DIR.exists() else []
     if saved:
@@ -94,6 +103,7 @@ def sidebar() -> str:
         choice = st.sidebar.selectbox("Session", [p.name for p in saved], key="saved")
         if st.sidebar.button("Load session", key="load-session"):
             st.session_state["session"] = ReviewSession.load(SESSION_DIR / choice)
+            st.session_state.pop("preview", None)
             st.rerun()
     return reviewer
 
@@ -116,6 +126,116 @@ def highlighted_record(session: ReviewSession) -> str:
         cursor = end
     out.append(html.escape(text[cursor:]))
     return '<div style="white-space: pre-wrap; font-family: monospace;">' + "".join(out) + "</div>"
+
+
+def audio_time(session: ReviewSession, start: int, end: int) -> str:
+    """Where a transcript span is heard in the recording, e.g. '13.74–18.97 s' (flagged when timestamps are unreliable)."""
+    if not session.audio:
+        return "—"
+    try:
+        iv = span_to_interval(session.audio.alignment, start, end, session.record_text)
+    except AlignmentError:
+        return "not aligned: set the interval manually"
+    quality = assess_span(session.audio.alignment, start, end, session.record_text).quality
+    return f"{iv.start_s:.2f}–{iv.end_s:.2f} s" + ("" if quality == "GOOD" else f" ({quality.lower()}: confirm by listening)")
+
+
+def fmt_interval(iv: tuple[float, float] | None) -> str:
+    return f"{iv[0]:.2f}–{iv[1]:.2f} s" if iv else "—"
+
+
+def audio_panel(session: ReviewSession) -> None:
+    path = Path(session.audio.audio_path)
+    st.markdown("**Original synthetic recording** (unchanged; the transcript above is aligned to it word by word)")
+    if path.exists():
+        st.audio(path.read_bytes(), format="audio/wav")
+    else:
+        st.error(f"Recording {path.name} is missing.")
+    st.caption(f"{path.name} · {session.audio.alignment.duration_s:.1f} s · sha256 `{session.audio.audio_sha256[:16]}…` · "
+               f"alignment: {session.audio.alignment.aligner}")
+
+
+def timestamped_transcript(session: ReviewSession) -> list[dict]:
+    """One row per transcript line with the time its words are spoken."""
+    rows, offset = [], 0
+    words = session.audio.alignment.words
+    for line in session.record_text.split("\n"):
+        end = offset + len(line)
+        inside = [w for w in words if w.start >= offset and w.end <= end]
+        if line.strip():
+            rows.append({"from": f"{inside[0].start_s:.2f} s" if inside else "—", "to": f"{inside[-1].end_s:.2f} s" if inside else "—",
+                         "transcript": line})
+        offset = end + 1
+    return rows
+
+
+def audio_review_panel(session: ReviewSession, reviewer: str) -> None:
+    st.header("Audio review")
+    a = session.audio.alignment
+    st.caption(("Word timings are exact (synthetic recording built word by word); intervals are padded by "
+                f"{a.padding_s if a.padding_s is not None else 0.05:.2f} s." if a.exact else
+                f"Word timings come from the speech recognizer and can be off; intervals are padded by {a.padding_s:.2f} s. "
+                "Uncertain or missing timings produce no interval until you set one."))
+    with st.expander("Timestamped transcript", expanded=expanded()):
+        st.dataframe(timestamped_transcript(session), hide_index=True, width="stretch")
+        if a.unaligned:
+            st.warning("Words without usable timestamps: " + "; ".join(f"`{u.text}` ({u.reason})" for u in a.unaligned))
+    views = session.audio_findings()
+    intervals, problems = session.audio_plan()
+    st.markdown("**Proposed mute intervals** (what finalization would silence, on every channel)")
+    st.dataframe([{"finding": v.finding_id, "category": v.category, "text": v.text, "alignment": QUALITY_LABEL[v.alignment_quality],
+                   "computed": fmt_interval(v.proposed_interval), "will mute": fmt_interval(v.interval),
+                   "source": v.interval_source or "needs reviewer", "review status": v.review_status,
+                   "uncertainty": "; ".join(v.alignment_reasons) or "—", "policy evidence": len(v.policy_evidence)}
+                  for v in views] or [{"finding": "none"}], hide_index=True, width="stretch")
+    st.caption("Muted in the current plan: " + (", ".join(f"{i.start_s:.2f}–{i.end_s:.2f} s" for i in intervals) or "nothing"))
+    for problem in problems:
+        st.markdown(f"- ⚠️ {problem}")
+    if session.finalized:
+        return
+    flagged = transcript_reliability(a)
+    if flagged and not session.transcript_confirmed():
+        st.error("Unreliable transcript: " + flagged[0] + ". Listen to the whole recording above, add a redaction "
+                 "(and set its interval) for anything the transcript missed, then confirm here.")
+        note = st.text_input("What you listened to and what you added (required)", key="transcript-note")
+        if st.button("Confirm I reviewed the whole recording", key="transcript-confirm"):
+            run_action(session.confirm_transcript_review, reviewer, note)
+    elif flagged:
+        st.caption("Unreliable transcript: a reviewer confirmed listening to the whole recording.")
+    interval_editor(session, reviewer, views)
+    if st.button("Preview redacted audio", key="preview-audio"):
+        try:
+            st.session_state["preview"] = session.preview_audio()
+        except ReviewError as exc:
+            st.session_state["flash"] = ("error", str(exc))
+    preview = st.session_state.get("preview")
+    if preview is not None:
+        st.markdown("**Preview: not authorized and not saved.** Rendered in memory from the current plan.")
+        if preview.valid:
+            st.audio(preview.data, format="audio/wav")
+            st.caption(f"{len(preview.applied)} interval(s) muted: " +
+                       ", ".join(f"{x.start_s:.2f}–{x.end_s:.2f} s" for x in preview.applied))
+        else:
+            st.error("Preview failed validation: " + "; ".join(preview.errors))
+
+
+def interval_editor(session: ReviewSession, reviewer: str, views: list[AudioFindingView]) -> None:
+    with st.expander("Set or correct a mute interval", expanded=any(v.interval is None for v in views)):
+        st.caption("Listen to the original, then give the exact time range to mute. Your interval is used as given "
+                   "(no padding) and recorded in the audit log with your reason.")
+        if not views:
+            st.markdown("No findings to set an interval for.")
+            return
+        target = st.selectbox("Finding", [v.finding_id for v in views], key="iv-target")
+        view = next(v for v in views if v.finding_id == target)
+        default = view.interval or view.proposed_interval or (0.0, min(1.0, session.audio.alignment.duration_s))
+        duration = float(session.audio.alignment.duration_s)
+        c1, c2 = st.columns(2)
+        start = c1.number_input("Start (s)", min_value=0.0, max_value=duration, value=float(default[0]), step=0.05, format="%.2f", key=f"iv-start-{target}")
+        end = c2.number_input("End (s)", min_value=0.0, max_value=duration, value=float(default[1]), step=0.05, format="%.2f", key=f"iv-end-{target}")
+        reason = st.text_input("Reason (required)", key=f"iv-reason-{target}")
+        if st.button("Set interval", key="iv-set"):
+            run_action(session.set_audio_interval, target, reviewer, float(start), float(end), reason)
 
 
 def manual_redaction_panel(session: ReviewSession, reviewer: str) -> None:
@@ -194,7 +314,8 @@ def finding_card(session: ReviewSession, state, reviewer: str) -> None:
     with st.container(border=True):
         st.subheader(f"{f.finding_id} · {f.category.value}")
         c1, c2, c3 = st.columns(3)
-        c1.markdown(f"**Detected text:** `{f.text}`  \n**Position:** [{f.start}:{f.end}]  \n**Detection confidence:** {f.confidence}")
+        c1.markdown(f"**Detected text:** `{f.text}`  \n**Position:** [{f.start}:{f.end}]  \n**Detection confidence:** {f.confidence}"
+                    + (f"  \n**Heard at:** {audio_time(session, f.start, f.end)}" if session.audio else ""))
         c2.markdown(f"**Proposed action:** `{rec.action.value}`  \n**Policy evidence:** {state.evidence_status}  \n"
                     f"**Reasoning method:** {METHOD_LABEL[state.reasoning_method]}")
         c3.markdown(f"**Status:** {STATUS_LABEL[state.status]}  \n**Re-evaluations:** {state.reevaluation_attempts}/2")
@@ -288,9 +409,16 @@ def finding_card(session: ReviewSession, state, reviewer: str) -> None:
 def finalization_panel(session: ReviewSession, reviewer: str) -> None:
     st.header("Final authorization")
     plan = session.redaction_plan()
+    views = session.audio_findings() if session.audio else []
     st.markdown("**Redaction plan** (applied to the original text by exact offsets)")
     st.dataframe([{"start": s.start, "end": s.end, "original": s.expected_text, "replacement": s.replacement,
-                   "findings": ", ".join(s.finding_ids), "source": s.source} for s in plan] or [{"plan": "empty"}], hide_index=True)
+                   "findings": ", ".join(s.finding_ids), "source": s.source,
+                   **({"audio muted": fmt_interval(next((v.interval for v in views if v.finding_id in s.finding_ids), None))}
+                      if session.audio else {})}
+                  for s in plan] or [{"plan": "empty"}], hide_index=True)
+    if session.audio and not session.finalized:
+        st.caption("Each span is also muted in a separate copy of the recording, on every channel, over its interval. "
+                   "A span with uncertain or missing timings blocks finalization until you set its interval.")
     if session.finalized:
         e = next(e for e in session.events if e.action == "FINALIZED")
         st.success(f"Finalized by {e.payload['authorized_by']} at {e.timestamp}. Derivative `{e.payload['derivative_path']}` "
@@ -298,6 +426,13 @@ def finalization_panel(session: ReviewSession, reviewer: str) -> None:
         path = PROJECT_ROOT / e.payload["derivative_path"]
         if path.exists():
             st.code(path.read_text(encoding="utf-8"), language=None)
+        if "audio_derivative_path" in e.payload:
+            audio_path = PROJECT_ROOT / e.payload["audio_derivative_path"]
+            st.markdown(f"**Redacted recording** `{e.payload['audio_derivative_path']}` (sha256 {e.payload['audio_derivative_sha256'][:16]}…), "
+                        f"{len(e.payload['audio_intervals'])} interval(s) "
+                        + ("muted on every channel" if e.payload["audio_mode"] == "silence" else f"replaced with a {e.payload['audio_mode']}"))
+            if audio_path.exists():
+                st.audio(audio_path.read_bytes(), format="audio/wav")
         return
     authorize = st.checkbox("I authorize this final redaction plan for the synthetic derivative", key="authorize")
     blockers = session.finalization_blockers(reviewer, authorize)
@@ -350,12 +485,16 @@ def main() -> None:
     with right:
         st.markdown("**Original synthetic record** (unchanged; findings highlighted)")
         st.markdown(highlighted_record(session), unsafe_allow_html=True)
+        if session.audio:
+            audio_panel(session)
 
     states = session.states()
     st.header("Findings")
     st.dataframe([{"finding": s.finding_id, "category": session.item(s.finding_id).finding.category.value,
                    "text": session.item(s.finding_id).finding.text,
                    "position": f"[{session.item(s.finding_id).finding.start}:{session.item(s.finding_id).finding.end}]",
+                   **({"heard at": audio_time(session, session.item(s.finding_id).finding.start, session.item(s.finding_id).finding.end)}
+                      if session.audio else {}),
                    "confidence": session.item(s.finding_id).finding.confidence, "evidence": s.evidence_status,
                    "method": METHOD_LABEL[s.reasoning_method], "proposed": s.recommendation.action.value, "status": STATUS_LABEL[s.status]}
                   for s in states] or [{"finding": "none detected"}], hide_index=True)
@@ -375,6 +514,8 @@ def main() -> None:
                     run_action(session.acknowledge_escalation, e.escalation_id, reviewer, note)
 
     manual_redaction_panel(session, reviewer)
+    if session.audio:
+        audio_review_panel(session, reviewer)
     finalization_panel(session, reviewer)
 
     st.header("Audit")

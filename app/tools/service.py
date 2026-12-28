@@ -16,6 +16,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from app.audio.spoken import DETECTOR as SPOKEN_DETECTOR
+from app.audio.spoken import detect_spoken_numbers
 from app.data_loader import DEFAULT_DATA_DIR, DataLoadError, load_record
 from app.policies.extract import DEFAULT_POLICY_DIR, PolicyLoadError
 from app.policies.retriever import PolicyRetriever
@@ -25,6 +27,7 @@ from app.schemas import (
     PiiDetectionResult,
     PolicyRetrievalResult,
     PublicRecord,
+    RecordType,
     RedactionProposal,
     RetrievalMethod,
     RetrievedPassage,
@@ -177,9 +180,17 @@ class ToolService:
 
     def detect_pii(self, **arguments: Any) -> PiiDetectionResult:
         args = _validate(DetectPiiInput, arguments)
-        text = args.text if args.record_id is None else self.get_record(args.record_id).text
+        record = None if args.record_id is None else self.get_record(args.record_id)
+        text = args.text if record is None else record.text
         try:
-            return self.detector.detect(text, record_id=args.record_id)
+            result = self.detector.detect(text, record_id=args.record_id)
+            if record is not None and record.record_type is RecordType.AUDIO_TRANSCRIPT:
+                # Machine transcripts spell numbers inconsistently; add the deterministic spoken-digit rule.
+                spoken = detect_spoken_numbers(text, record.record_id, result.findings)
+                if spoken:
+                    result = result.model_copy(update={"findings": sorted([*result.findings, *spoken], key=lambda f: f.start),
+                                                       "detector": f"{result.detector} + {SPOKEN_DETECTOR}"})
+            return result
         except ToolError:
             raise
         except Exception as exc:  # the NLP stack can fail in many ways; report, don't crash

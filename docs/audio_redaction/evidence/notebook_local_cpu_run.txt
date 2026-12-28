@@ -1,0 +1,51 @@
+--- cell cell-02 ---
+Python 3.14.7 | Colab: False | GPU: none (CPU fallback)
+    (0.0 s)
+--- cell cell-04 ---
+work folder: C:\Projects\cmu\capstone\public-records-agent\outputs\notebook_run
+    (0.0 s)
+--- cell cell-06 ---
+repository: C:\Projects\cmu\capstone\public-records-agent | commit: e7e1af7a6e49604910a3a465e5b2b9fdaa0f496a
+    (0.1 s)
+--- cell cell-08 ---
+faster-whisper 1.2.1 | ctranslate2 4.9.5 | CUDA devices 0
+    (0.9 s)
+--- cell cell-10 ---
+loaded small.en on cpu (int8) in 3.9 s
+    (3.9 s)
+--- cell cell-12 ---
+TEST-801 data\audio\recordings\record_701.wav
+TEST-802 data\audio\recordings\record_702.wav
+    (0.0 s)
+--- cell cell-14 ---
+TEST-801 record_701.wav: done (10.339 s for 30.8 s of audio)
+TEST-802 record_702.wav: done (9.269 s for 29.4 s of audio)
+    (19.7 s)
+--- cell cell-16 ---
+{
+ "device": "cpu",
+ "compute_type": "int8",
+ "gpu": null,
+ "model": "small.en",
+ "model_load_s": 3.872,
+ "files": 2,
+ "measured_files": 2,
+ "audio_s": 60.25,
+ "transcribe_s": 19.61,
+ "real_time_factor": 0.3255
+}
+    (0.0 s)
+--- cell cell-18 ---
+archive: C:\Projects\cmu\capstone\public-records-agent\outputs\pra_audio_artifacts_20261224-184858.zip
+    (0.0 s)
+ALL CELLS COMPLETED
+
+=== second run (restart after disconnect) ===
+TEST-801 data\audio\recordings\record_701.wav
+TEST-802 data\audio\recordings\record_702.wav
+TEST-801 record_701.wav: resumed (10.339 s for 30.8 s of audio)
+TEST-802 record_702.wav: resumed (9.269 s for 29.4 s of audio)
+ALL CELLS COMPLETED
+
+=== import back into the application ===
+imported outputs\audio_dataset_check\synthetic_records\record_801.txt

@@ -1,0 +1,12 @@
+Record ID: TEST-702
+Record Type: call_transcript
+Title: Audio Scenario B - Lost Wallet Report With Name and Date of Birth
+Record Date: 2026-12-02
+Synthetic: yes
+Audio File: recordings/record_702.wav
+
+Dispatcher: Police non-emergency line, what is the reason for your call?
+Caller: I lost my wallet at the train station this morning.
+Dispatcher: I can take a report. What is your name and date of birth?
+Caller: Marisol Quintero, date of birth 04/12/1986.
+Dispatcher: Thank you. An officer will call you back within the hour.

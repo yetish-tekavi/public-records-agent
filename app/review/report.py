@@ -43,15 +43,20 @@ def build_audit_report(session: ReviewSession) -> dict[str, Any]:
         "session_id": session.session_id,
         "request_id": session.request.request_id,
         "record_id": session.record_id,
-        "source": {"record_path": session.record_path, "text_sha256": session.source_text_sha256, "file_sha256": session.source_file_sha256},
+        "source": {"record_path": session.record_path, "text_sha256": session.source_text_sha256, "file_sha256": session.source_file_sha256,
+                   **({"audio_path": session.audio.audio_path, "audio_sha256": session.audio.audio_sha256,
+                       "aligner": session.audio.alignment.aligner} if session.audio else {})},
         "workflow": session.workflow,
         "findings": findings,
         "reviewer_added_redactions": [m.model_dump() for m in session.manual_redactions()],
+        **({"audio_review": _audio_review(session)} if session.audio else {}),
         "session_escalations": [e.model_dump() for e in session.session_escalations],
         "acknowledged_escalations": sorted(session.acknowledged()),
         "final_redaction_plan": finalized.payload["plan"] if finalized else [s.model_dump() for s in session.redaction_plan()],
         "finalization": ({"finalized": True, "authorized_by": finalized.payload["authorized_by"], "timestamp": finalized.timestamp,
                           "derivative_path": finalized.payload["derivative_path"], "derivative_sha256": finalized.payload["derivative_sha256"],
+                          **{k: finalized.payload[k] for k in ("audio_derivative_path", "audio_derivative_sha256", "audio_mode", "audio_intervals")
+                             if k in finalized.payload},
                           "published": False}
                          if finalized else {"finalized": False,
                                             "blocked_attempts": [e.payload | {"timestamp": e.timestamp, "reviewer": e.actor}
@@ -79,3 +84,17 @@ def write_audit_report(session: ReviewSession, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(build_audit_report(session), indent=2, ensure_ascii=False), encoding="utf-8")
     return path
+
+
+def _audio_review(session: ReviewSession) -> dict[str, Any]:
+    """Alignment provenance, each finding's interval and quality, and every reviewer-set interval."""
+    a = session.audio.alignment
+    intervals, problems = session.audio_plan()
+    return {
+        "alignment": {"aligner": a.aligner, "exact": a.exact, "padding_s": a.padding_s, "source_transcription_sha256": a.source_transcription_sha256,
+                      "unaligned_words": [u.model_dump() for u in a.unaligned]},
+        "findings": [v.model_dump() for v in session.audio_findings()],
+        "reviewer_intervals": [e.payload | {"seq": e.seq, "timestamp": e.timestamp, "reviewer": e.actor}
+                               for e in session.events if e.action == "AUDIO_INTERVAL_SET"],
+        "current_plan": {"intervals": [i.model_dump() for i in intervals], "unresolved": problems},
+    }
