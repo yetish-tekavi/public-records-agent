@@ -133,5 +133,4 @@ Never commit `outputs/`, uploaded audio, credentials, or anything from a mounted
 - **WAV only.** MP3 and other formats are refused rather than converted.
 - **Values spoken in words.** Only phone numbers and IP addresses are recognised in that form.
 - **GPU and CPU transcripts can differ.** GPU transcription was verified on a Colab T4 on 2026-12-29;
-  see [evaluation.md](evaluation.md). The notebook's own CUDA install step has not been re-run on Colab
-  since it was added.
+  see [evaluation.md](evaluation.md).
