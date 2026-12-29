@@ -55,6 +55,34 @@ def test_spoken_phone_numbers_become_findings_with_rule_scores():
     assert text[local.start:local.end] == "555 0199" and local.confidence == 0.45  # below the policy minimum: a human decides
 
 
+@pytest.mark.parametrize("spoken", [
+    "two zero three point zero point\none one three point four five",  # Colab GPU transcript of missing_policy_evidence
+    "two oh three dot zero dot one thirteen dot forty-five",
+    "203 point 0 point 113 point 45",
+])
+def test_spoken_ip_address_becomes_one_finding(spoken):
+    text = f"kiosk shows IP address {spoken} on the error screen"
+    [f] = detect_spoken_numbers(text, "TEST-900", [])
+    assert f.category.value == "IP_ADDRESS" and f.text == spoken and f.detector.endswith("ip-address")
+
+
+@pytest.mark.parametrize("text", [
+    "It is two point five miles, then one point three more.",
+    "Section 4.1.2.3 applies.",
+    "One. Two. Three. Four. Ready.",
+    "The point is one of the four forms.",
+])
+def test_ordinary_decimals_and_counts_are_not_ip_addresses(text):
+    assert detect_spoken_numbers(text, "TEST-900", []) == []
+
+
+def test_repeated_ip_address_in_another_form_blocks_until_planned():
+    text = "It is 203.0.113.45. Again, two zero three point zero point one one three point four five."
+    start = text.index("203")
+    problems = unplanned_repeats(text, [(start, start + 12)])
+    assert len(problems) == 1 and "two zero three" in problems[0]
+
+
 def test_spoken_numbers_defer_to_existing_findings():
     text = "Call 609-555-0173 now."
     existing = detect_spoken_numbers(text, "TEST-900", [])

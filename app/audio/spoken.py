@@ -9,6 +9,8 @@ audio transcripts this module adds a deterministic rule:
 * ``detect_spoken_numbers`` reports a run of 10 digits (or 11 starting with 1) as a PHONE_NUMBER, and a run of
   exactly 7 digits as a possible local PHONE_NUMBER with a lower rule score (so it goes to a human). Spans that
   overlap an existing finding are left to that finding.
+* It also reports a spoken IP address ("two zero three point zero point one one three point four five"): four or
+  more number groups joined by "point" or "dot". Policy still decides what happens to it.
 * ``unplanned_repeats`` finds other places in the transcript that spell the same digits as a span being
   redacted, in any written form, so a number said twice cannot be muted once and heard the second time.
 
@@ -26,8 +28,15 @@ DIGIT_WORDS = {"zero": "0", "oh": "0", "o": "0", "one": "1", "two": "2", "three"
 TOKEN = re.compile(r"[A-Za-z]+|\d+")
 SEPARATOR = re.compile(r"[\s,.\-\u2013]*")
 PHONE_RULE_SCORE = 0.6   # equals the redaction rules' minimum detection confidence: policy still decides
+IP_RULE_SCORE = 0.6
 LOCAL_RULE_SCORE = 0.45  # 7 digits could be many things; below the minimum, so a human must confirm
 DETECTOR = "spoken-digits-rule"
+
+_NUMBER = (r"(?:\d+|(?:zero|oh|o|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
+           r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|double|triple)\b)")
+_GROUP = rf"{_NUMBER}(?:[\s,\-\u2013]*(?:and\s+)?{_NUMBER})*"
+_DOT = r"[\s,]*(?:\b(?:point|dot)\b|\.)[\s,]*"
+SPOKEN_IP = re.compile(rf"(?<![A-Za-z0-9]){_GROUP}(?:{_DOT}{_GROUP}){{3,}}", re.IGNORECASE)
 
 
 def digit_runs(text: str) -> list[tuple[int, int, str]]:
@@ -53,25 +62,45 @@ def digit_runs(text: str) -> list[tuple[int, int, str]]:
     return [r for r in runs if len(r[2]) >= 2 or text[r[0] : r[1]].isdigit()]
 
 
+def spoken_ip_spans(text: str) -> list[tuple[int, int]]:
+    """Spans of four or more number groups joined by "point"/"dot". Purely written forms are left to Presidio."""
+    return [m.span() for m in SPOKEN_IP.finditer(text) if re.search(r"point|dot", m.group(0), re.IGNORECASE)]
+
+
+def _all_digits(text: str) -> str:
+    return "".join(t if t.isdigit() else DIGIT_WORDS.get(t.lower(), "") for t in TOKEN.findall(text))
+
+
+def number_spans(text: str) -> list[tuple[int, int, str]]:
+    """Digit runs, with each spoken IP address as one span instead of one run per group."""
+    ips = spoken_ip_spans(text)
+    runs = [r for r in digit_runs(text) if not any(s < r[1] and e > r[0] for s, e in ips)]
+    return sorted([*runs, *((s, e, _all_digits(text[s:e])) for s, e in ips)])
+
+
 def span_digits(text: str) -> str:
-    return "".join(d for _, _, d in digit_runs(text))
+    return "".join(d for _, _, d in number_spans(text))
 
 
 def detect_spoken_numbers(text: str, record_id: str | None, existing: list[SensitiveDataFinding]) -> list[SensitiveDataFinding]:
     found = []
     prefix = record_id or "TEXT"
-    for start, end, digits in digit_runs(text):
+    ips = set(spoken_ip_spans(text))
+    for start, end, digits in number_spans(text):
         if any(f.start < end and f.end > start for f in existing):
             continue
-        if len(digits) == 10 or (len(digits) == 11 and digits.startswith("1")):
+        category, kind = SensitiveCategory.PHONE_NUMBER, f"{len(digits)}-digits"
+        if (start, end) in ips:
+            category, kind, score = SensitiveCategory.IP_ADDRESS, "ip-address", IP_RULE_SCORE
+        elif len(digits) == 10 or (len(digits) == 11 and digits.startswith("1")):
             score = PHONE_RULE_SCORE
         elif len(digits) == 7:
             score = LOCAL_RULE_SCORE
         else:
             continue
         found.append(SensitiveDataFinding(
-            finding_id=f"{prefix}-S{len(found) + 1:02d}", record_id=record_id, category=SensitiveCategory.PHONE_NUMBER,
-            text=text[start:end], start=start, end=end, detector=f"{DETECTOR}:{len(digits)}-digits", confidence=score))
+            finding_id=f"{prefix}-S{len(found) + 1:02d}", record_id=record_id, category=category,
+            text=text[start:end], start=start, end=end, detector=f"{DETECTOR}:{kind}", confidence=score))
     return found
 
 
@@ -80,7 +109,7 @@ def unplanned_repeats(text: str, planned: list[tuple[int, int]]) -> list[str]:
     problems = []
     targets = {span_digits(text[s:e]) for s, e in planned}
     targets = {t for t in targets if len(t) >= 4}
-    for start, end, digits in digit_runs(text):
+    for start, end, digits in number_spans(text):
         if any(t in digits for t in targets) and not any(s <= start and end <= e for s, e in planned):
             problems.append(f"[{start}:{end}] {text[start:end]!r} repeats a value being redacted but is not in the redaction plan")
     return problems

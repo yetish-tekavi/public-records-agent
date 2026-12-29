@@ -203,7 +203,7 @@ python -m app.agent_demo --planner claude  # Claude planner: needs ANTHROPIC_API
 ## Run the tests
 
 ```bash
-python -m pytest                           # full suite: 417 tests (about 2 minutes)
+python -m pytest                           # full suite: 425 tests (about 2 minutes)
 python -m pytest -m "not semantic_model"   # skip tests that need the embedding model
 python -m pytest -m "not integration"      # skip tests that start the MCP server subprocess
 python -m pytest tests/test_m4_tot.py tests/test_m4_workflow.py tests/test_m4_scenarios.py   # workflow and ToT
@@ -308,7 +308,7 @@ python -m app.audio.evaluate run --models small.en       # A7 evaluation -> docs
 ```
 
 **Colab (optional GPU):** open
-[notebooks/audio_redaction_colab.ipynb](https://colab.research.google.com/github/yetish-tekavi/public-records-agent/blob/feature/audio-redaction-colab/notebooks/audio_redaction_colab.ipynb),
+[notebooks/audio_redaction_colab.ipynb](https://colab.research.google.com/github/yetish-tekavi/public-records-agent/blob/main/notebooks/audio_redaction_colab.ipynb),
 choose a T4 GPU, run all, and import the downloaded artifacts as above. The application never
 needs Colab.
 
@@ -319,9 +319,11 @@ needs Colab.
 - 35/35 citations valid.
 - Muted output verified on every channel.
 - Real-time factor 0.31.
+- On a Colab T4, real-time factor 0.014. That run exposed a silent miss (an IP address spoken in words),
+  now fixed; replaying its transcripts gives 0 silent misses.
 
 **Limits:** synthetic speech from one TTS engine, and thresholds were set on that data. There is no
-diarization, only WAV is accepted, and GPU execution is not yet verified.
+diarization, only WAV is accepted, and GPU transcription was verified in one Colab T4 run.
 
 The committed recordings in `data/audio/` and `data/audio_eval/` were generated on Windows, word by
 word, so their timings are exact. Regenerate them with
