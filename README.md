@@ -323,7 +323,7 @@ needs Colab.
   now fixed; replaying its transcripts gives 0 silent misses.
 
 **Limits:** synthetic speech from one TTS engine, and thresholds were set on that data. There is no
-diarization, only WAV is accepted, and GPU transcription was verified in one Colab T4 run.
+diarization, only WAV is accepted, and GPU transcription was verified on a Colab T4.
 
 The committed recordings in `data/audio/` and `data/audio_eval/` were generated on Windows, word by
 word, so their timings are exact. Regenerate them with

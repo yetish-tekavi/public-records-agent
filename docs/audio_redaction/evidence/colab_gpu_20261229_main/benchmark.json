@@ -1,0 +1,12 @@
+{
+ "device": "cuda",
+ "compute_type": "float16",
+ "gpu": "Tesla T4, 15360 MiB",
+ "model": "small.en",
+ "model_load_s": 6.997,
+ "files": 12,
+ "measured_files": 12,
+ "audio_s": 226.06,
+ "transcribe_s": 5.56,
+ "real_time_factor": 0.0246
+}

@@ -174,6 +174,10 @@ spoken-digit rule covered only phone numbers, so nothing was detected, flagged o
 One occurrence in `multiple_pii` that was muted on CPU is blocked on GPU, because its recognizer
 probability was 0.49, just under the 0.5 limit.
 
+The updated notebook was then re-run from merged `main` (`386d600`) on a T4. Transcripts, WER and timing
+errors were the same; the recognizer-only benchmark took 2.29 s (real-time factor 0.014). Evidence:
+[evidence/colab_gpu_20261229_main/](evidence/colab_gpu_20261229_main/).
+
 ## Limitations of this evaluation
 
 - **Ten synthetic recordings from one TTS engine.** This is not evidence about real callers,
@@ -187,5 +191,5 @@ probability was 0.49, just under the 0.5 limit.
 - **Other values spoken in words can still be missed.** The spoken rules cover phone numbers and IP
   addresses only. Social Security, account and similar numbers read out as words are not covered.
 - **Per-case latency is a single measurement,** on one CPU with other processes running.
-- **The GPU figures come from one Colab session.** The spoken IP rule was written after seeing that
+- **The GPU figures come from two Colab sessions on the same recordings.** The spoken IP rule was written after seeing that
   run's miss, so its result on the same recording is a regression check, not independent validation.
