@@ -128,7 +128,7 @@ The threshold, 25%, sits between the two. It is also tuned on this set.
   - It is the only model with zero silent misses, the best recall, and correct transcription of
     every clearly spoken number.
   - It is about 3× slower than base.en on CPU (RTF 0.31 vs 0.11), but still faster than real
-    time. A Colab GPU would be faster still; that is not measured yet.
+    time. A Colab T4 is much faster; see "GPU run" below.
 - **tiny.en is unsafe here.** It silently missed 5 phone numbers by mis-transcribing them.
 - **WhisperX is not added.**
   - With 0.5 s padding, faster-whisper's own word timestamps covered every unshifted PII interval
@@ -138,6 +138,41 @@ The threshold, 25%, sits between the two. It is also tuned on this set.
   - Forced alignment (wav2vec2) would add PyTorch and a second model for a gain this data does not
     show.
   - **Revisit on real recordings,** where timing errors may be larger.
+
+## GPU run (Colab, 2026-12-29)
+
+`small.en`, float16, on a Tesla T4, at commit `6257daa`. Evidence:
+[evidence/colab_gpu_20261229/](evidence/colab_gpu_20261229/). Only recognition ran on the GPU. The
+transcripts were then replayed locally through import, the four-agent workflow and the simulated
+reviewer (`pipeline_replay.json`), without the secondary transcription check.
+
+| Same 10 recordings | CPU int8 | GPU float16 |
+|---|---|---|
+| Transcription time for 165.8 s of audio (recognizer-only benchmark) | 47.33 s | 2.25 s |
+| Real-time factor | 0.285 | 0.014 |
+| WER (pooled) | 0.109 | 0.119 |
+| Sensitive values heard exactly | 10/11 | 9/11 |
+| Word end error, p95 / max | 0.279 / 0.484 s | 0.287 / 0.484 s |
+
+The first pass over all 12 recordings (226.1 s), which includes GPU warm-up, took 6.92 s (real-time
+factor 0.031). The model loaded in 6.1 s.
+
+**GPU and CPU transcripts are not identical, and the difference exposed a silent miss.** The GPU
+wrote the IP address in `missing_policy_evidence` as "two zero three point zero point one one three
+point four five"; the CPU wrote `203.0.113.45`. Presidio does not recognise the spoken form, and the
+spoken-digit rule covered only phone numbers, so nothing was detected, flagged or blocked.
+
+**Fix:** `app/audio/spoken.py` now reports four or more number groups joined by "point" or "dot" as an
+`IP_ADDRESS`, and the repeated-value check uses the same rule.
+
+| GPU transcripts through the pipeline | Before the fix | After the fix |
+|---|---|---|
+| Silent misses | **1** | 0 |
+| Muted / blocked / escalated | 3 / 5 / 2 | 3 / 5 / 3 |
+| PII false positives | 0 | 0 |
+
+One occurrence in `multiple_pii` that was muted on CPU is blocked on GPU, because its recognizer
+probability was 0.49, just under the 0.5 limit.
 
 ## Limitations of this evaluation
 
@@ -149,6 +184,8 @@ The threshold, 25%, sits between the two. It is also tuned on this set.
   duration, and a shift keeps both plausible. In the shifted case the item was blocked only
   because of a coincidental low probability. Defences are the padding and a reviewer listening to
   the preview. A future check could look for speech energy at mute boundaries.
+- **Other values spoken in words can still be missed.** The spoken rules cover phone numbers and IP
+  addresses only. Social Security, account and similar numbers read out as words are not covered.
 - **Per-case latency is a single measurement,** on one CPU with other processes running.
-- **GPU numbers are not measured.** Colab needs the user's browser session; see
-  [progress.md](progress.md).
+- **The GPU figures come from one Colab session.** The spoken IP rule was written after seeing that
+  run's miss, so its result on the same recording is a regression check, not independent validation.

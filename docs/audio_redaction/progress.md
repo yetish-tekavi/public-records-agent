@@ -13,12 +13,12 @@ No status is based on reading the code alone.
 | Baseline | PASS | 336 passed, 0 failed (`evidence/baseline_pytest.txt`); see `baseline.md` |
 | A1 Audio ingestion | PASS | `tests/test_audio_ingest.py`: 8 passed. `tests/test_audio_redaction.py`: 22 passed on the regenerated recordings |
 | A2 Transcription | PASS | `tests/test_audio_transcription.py`: 8 passed, 7 with a mocked backend and 1 real `small.en` CPU run on `record_701.wav` |
-| A3 Colab integration | PASS (CPU) / BLOCKED (GPU) | Every notebook cell was executed locally on CPU (`evidence/notebook_local_cpu_run.txt`): transcription, artifacts, resume after restart, and import back. `tests/test_audio_pipeline.py`: 8 passed. `tests/test_audio_notebook.py`: 3 passed. **A Colab GPU run needs the user**; see below |
+| A3 Colab integration | PASS (CPU and GPU); updated notebook NOT TESTED on Colab | Every notebook cell was executed locally on CPU (`evidence/notebook_local_cpu_run.txt`): transcription, artifacts, resume after restart, and import back. `tests/test_audio_pipeline.py`: 8 passed. `tests/test_audio_notebook.py`: 3 passed. **Colab T4 run on 2026-12-29:** `evidence/colab_gpu_20261229/`; see "GPU follow-up" |
 | A4 Spoken PII and alignment | PASS | `tests/test_audio_spoken.py`: 24 passed. Full suite: 387 passed, 0 failed |
 | A5 Four-agent integration | PASS | `tests/test_audio_agents.py`: 4 passed. Full suite: 391 passed, 0 failed. Real end-to-end CPU run: `evidence/a5_end_to_end_cpu_run.txt` |
 | A6 Human review and muting | PASS | `tests/test_audio_redaction.py`: 23 passed, including 2 Streamlit `AppTest` runs of the real app. Full suite: 392 passed, 0 failed |
-| A7 Audio QA and evaluation | PASS | 3-model run on 10 cases (`evaluation/results.json`, `evaluation/evaluation.md`, narrative `evaluation.md`). `tests/test_audio_evaluate.py`: 23 passed. Full suite: 417 passed, 0 failed. Notebook re-executed locally: `evidence/notebook_local_cpu_run_a7.txt`. GPU: BLOCKED (user) |
-| A8 Regression and pull request | PASS (regression, docs) / BLOCKED (draft PR: no `gh` CLI or token here) | `evidence/a8_regression.txt`: 417 passed, 0 failed, 0 skipped, by area; audio suite without extras 101 passed, 2 skipped; text evaluation identical to committed results on all 44 runs. Branch pushed; the PR must be opened from the compare page |
+| A7 Audio QA and evaluation | PASS | 3-model run on 10 cases (`evaluation/results.json`, `evaluation/evaluation.md`, narrative `evaluation.md`). `tests/test_audio_evaluate.py`: 23 passed. Full suite: 417 passed, 0 failed. Notebook re-executed locally: `evidence/notebook_local_cpu_run_a7.txt`. GPU: recognizer measured on a T4 and transcripts replayed through the pipeline; see "GPU follow-up" |
+| A8 Regression and pull request | PASS (regression, docs). PR #1 was merged on 2026-12-28, as a regular PR rather than a draft | `evidence/a8_regression.txt`: 417 passed, 0 failed, 0 skipped, by area; audio suite without extras 101 passed, 2 skipped; text evaluation identical to committed results on all 44 runs. No CI ran on the PR |
 
 ## A1: Audio ingestion
 
@@ -89,7 +89,7 @@ No status is based on reading the code alone.
 - **Local CPU execution, recorded:** `small.en` int8 transcribed 60.3 s of audio in 19.6 s (real-time
   factor 0.33) after a 3.9 s load from cache. A second run reused both transcriptions, and the import
   succeeded.
-- **GPU: BLOCKED, needs the user.** There is no CUDA device here, and Colab requires a signed-in
+- **GPU: done on 2026-12-29** (see "GPU follow-up"). The original instructions were: there is no CUDA device here, and Colab requires a signed-in
   browser session.
   1. Open
      `https://colab.research.google.com/github/yetish-tekavi/public-records-agent/blob/feature/audio-redaction-colab/notebooks/audio_redaction_colab.ipynb`
@@ -317,7 +317,22 @@ No status is based on reading the code alone.
     layout and limitations;
   - `docs/audio_redaction/README.md`: pipeline, safety rules, run and Colab steps, limitations;
   - `requirements-audio.txt`: no longer claims GPU verification.
-- **Draft PR: BLOCKED.** The `gh` CLI is not installed and there is no GitHub token here. The
+- **Draft PR: blocked at the time; PR #1 has since been merged.** The `gh` CLI is not installed and there is no GitHub token here. The
   branch is pushed; open the draft PR from
   `https://github.com/yetish-tekavi/public-records-agent/compare/main...feature/audio-redaction-colab?expand=1`
   using the prepared description.
+
+## GPU follow-up (2026-12-29)
+
+- **Colab GPU run completed by the user:** Tesla T4, `small.en` float16, all 12 recordings, commit
+  `6257daa`. Evidence is in `evidence/colab_gpu_20261229/`; the comparison with CPU is in
+  `evaluation.md`.
+- **All 12 artifact folders were accepted by `import_artifacts`** on the local machine (hashes, source
+  audio and re-derived alignment all matched).
+- **Notebook failure found and fixed.** Step 7 first failed with `libcublas.so.12 is not found`, because
+  Colab no longer includes the CUDA 12 libraries. The run succeeded with an extra cell that installs and
+  loads them; step 4 now does this. **NOT TESTED:** the edited notebook has not been re-run on Colab.
+- **Silent miss found and fixed.** The GPU transcript spelled an IP address in words and nothing detected
+  it. `app/audio/spoken.py` now covers that form, and replaying the GPU transcripts gives 0 silent misses.
+- The notebook now clones `main`, since the feature branch is merged.
+- **Full suite after these changes:** 425 passed, 0 failed (run as four parallel shards).

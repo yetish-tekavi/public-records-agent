@@ -40,7 +40,7 @@ approval, and writes a deterministic muted copy of the recording, with a full au
 | Ingestion | `app/audio/ingest.py` | 16-bit PCM WAV, mono or stereo. Size, duration, rate and channel limits; SHA-256; stored originals are read-only |
 | Transcription | `app/audio/transcription.py` | `Transcriber` interface; `FasterWhisperTranscriber` (CPU int8, or CUDA in Colab); JSON schema `pra-transcription/1`; model values only, no invented confidences |
 | Alignment and artifacts | `app/audio/pipeline.py` | Words without usable timestamps are listed, not guessed. Resumable. `import` refuses anything whose hashes or re-derived alignment do not match |
-| Spoken PII | `app/audio/spoken.py` | Deterministic spoken-digit rule for `audio_transcript` records; repeated values in any written form |
+| Spoken PII | `app/audio/spoken.py` | Deterministic rule for phone numbers and IP addresses spoken as words, for `audio_transcript` records; repeated values in any written form |
 | Alignment quality | `app/audio/alignment.py` | `assess_span` rates each span; `transcript_reliability` flags a transcript the recognizer was unsure of |
 | Review and muting | `app/review/session.py`, `app/audio/redact_audio.py` | `audio_plan`, `set_audio_interval`, `confirm_transcript_review`, `audio_findings`, `preview_audio`; mute on every channel |
 | Reviewer UI | `app/review_app.py` | "Audio review" section |
@@ -91,13 +91,13 @@ The application never depends on Colab. Colab is an optional batch environment t
 repository modules on a GPU.
 
 1. Open
-   <https://colab.research.google.com/github/yetish-tekavi/public-records-agent/blob/feature/audio-redaction-colab/notebooks/audio_redaction_colab.ipynb>.
+   <https://colab.research.google.com/github/yetish-tekavi/public-records-agent/blob/main/notebooks/audio_redaction_colab.ipynb>.
 2. Choose **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**. The cells run
    in order:
    1. environment and GPU check;
    2. settings;
    3. clone the branch;
-   4. pinned installs;
+   4. pinned installs, plus the CUDA 12 libraries on a GPU (about 1.3 GB; Colab no longer includes them);
    5. load the model;
    6. choose recordings (the committed synthetic sets, or upload your own synthetic WAV with
       `UPLOAD = True`);
@@ -106,8 +106,8 @@ repository modules on a GPU.
    9. accuracy against the exact ground truth (`8b`);
    10. zip the outputs;
    11. instructions for returning them.
-3. **After a disconnect,** reconnect and run all again. Finished transcriptions are reused, because
-   the pipeline checks the audio hash.
+3. **After a disconnect or restart,** run all again from the top. Finished transcriptions are reused
+   only if Colab reconnects you to the same machine.
 4. **Expected outputs** in `pra_audio_artifacts_<time>.zip`:
    - `artifacts/TEST-8NN/{transcription.json, alignment.json, record.txt, manifest.json}`
    - `run_metadata.json`, which includes the GPU name
@@ -131,5 +131,7 @@ Never commit `outputs/`, uploaded audio, credentials, or anything from a mounted
   preview are the only defences. See `evaluation.md`.
 - **No speaker diarization.** Imported transcripts have no `Dispatcher:` / `Caller:` labels.
 - **WAV only.** MP3 and other formats are refused rather than converted.
-- **No GPU verification.** Colab GPU execution has not been verified, because it needs the user's
-  browser session. See [progress.md](progress.md).
+- **Values spoken in words.** Only phone numbers and IP addresses are recognised in that form.
+- **GPU and CPU transcripts can differ.** GPU transcription was verified on a Colab T4 on 2026-12-29;
+  see [evaluation.md](evaluation.md). The notebook's own CUDA install step has not been re-run on Colab
+  since it was added.

@@ -1,0 +1,3891 @@
+{
+ "note": "GPU transcripts from the Colab run replayed locally through import, the four-agent workflow and the simulated reviewer (app.audio.evaluate.evaluate_case, no secondary transcription). before_fix: commit 6257daa. after_fix: with the spoken IP rule.",
+ "before_fix": {
+  "summary": {
+   "cases": 10,
+   "wer": {
+    "mean": 0.143,
+    "pooled": 0.119
+   },
+   "pii": {
+    "true_positives": 9,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "precision": 1.0,
+    "recall": 0.8182
+   },
+   "word_timing": {
+    "matched_words": 174,
+    "abs_start_err": {
+     "n": 174,
+     "mean": 0.2291,
+     "median": 0.1723,
+     "p95": 0.6788,
+     "max": 0.8845,
+     "min": 0.0012
+    },
+    "abs_end_err": {
+     "n": 174,
+     "mean": 0.1174,
+     "median": 0.1023,
+     "p95": 0.2871,
+     "max": 0.4845,
+     "min": 0.0001
+    },
+    "padding_needed_start": {
+     "n": 174,
+     "mean": 0.0046,
+     "median": 0.0,
+     "p95": 0.0096,
+     "max": 0.2215,
+     "min": 0.0
+    },
+    "padding_needed_end": {
+     "n": 174,
+     "mean": 0.1134,
+     "median": 0.1004,
+     "p95": 0.2788,
+     "max": 0.4845,
+     "min": 0.0
+    }
+   },
+   "pii_span_timing_excluding_simulated_shift": {
+    "n": 8,
+    "padding_needed_start": {
+     "n": 8,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "min": 0.0
+    },
+    "padding_needed_end": {
+     "n": 8,
+     "mean": 0.1223,
+     "median": 0.1389,
+     "p95": 0.2056,
+     "max": 0.2056,
+     "min": 0.0
+    }
+   },
+   "pii_span_timing_all": {
+    "n": 9,
+    "start_err": {
+     "n": 9,
+     "mean": -0.1143,
+     "median": -0.2039,
+     "p95": 0.9235,
+     "max": 0.9235,
+     "min": -0.3991
+    },
+    "end_err": {
+     "n": 9,
+     "mean": -0.048,
+     "median": -0.1388,
+     "p95": 0.4964,
+     "max": 0.4964,
+     "min": -0.2056
+    }
+   },
+   "outcomes": {
+    "SILENT MISS": 1,
+    "escalated to reviewer": 2,
+    "finalization blocked for reviewer": 5,
+    "muted": 3
+   },
+   "silent_misses": [
+    "missing_policy_evidence: 203.0.113.45"
+   ],
+   "timestamp_coverage": {
+    "n": 9,
+    "mean": 0.9872,
+    "median": 1.0,
+    "p95": 1.0,
+    "max": 1.0,
+    "min": 0.8845
+   },
+   "transcript_flagged_cases": [
+    "poor_transcription"
+   ],
+   "redaction_coverage": {
+    "items_expected_redacted": 9,
+    "mean": 0.3333,
+    "fully_covered": 3,
+    "not_covered": 6
+   },
+   "excess_muting": {
+    "seconds": 3.27,
+    "fraction_of_non_sensitive_audio": 0.0268
+   },
+   "citations": {
+    "checked": 35,
+    "valid": 35,
+    "expected_provision_cited": "8/8"
+   },
+   "escalation": {
+    "correct": 8,
+    "evaluated": 9,
+    "unsupported_redact_recommendations": 0
+   },
+   "audio_blocked_cases": [
+    "slow_digits",
+    "multiple_pii",
+    "poor_transcription",
+    "inaccurate_timestamps",
+    "stereo"
+   ],
+   "tot_ran_cases": [
+    "clear_phone",
+    "multiple_pii"
+   ],
+   "verification": {
+    "all_channels_muted": true,
+    "outside_unchanged": true,
+    "render_valid": true
+   },
+   "secondary_leaks": {},
+   "latency_s": {
+    "asr_mean": 0.448,
+    "rtf_mean": 0.0274,
+    "workflow_mean": 3.295,
+    "render_mean": 0.0029
+   }
+  },
+  "cases": [
+   {
+    "id": "clear_phone",
+    "condition": "clearly spoken personal phone number",
+    "transcript": "Public Works, how can I help you?\nA storm drains near the library is blocked.\nYou can reach me at 732-555-0148.\nThank you. A crew will look at it today.",
+    "wer": {
+     "wer": 0.0256,
+     "edits": 1,
+     "reference_tokens": 39
+    },
+    "workflow_s": 29.902,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "tot",
+     "finalize_recommendations"
+    ],
+    "tot_ran": true,
+    "qa_decisions": {
+     "TEST-971-P01": "AMBIGUOUS"
+    },
+    "word_timing": [
+     {
+      "word": "Public",
+      "start_err": -0.3,
+      "end_err": -0.0814
+     },
+     {
+      "word": "works",
+      "start_err": -0.1514,
+      "end_err": -0.0859
+     },
+     {
+      "word": "how",
+      "start_err": 0.0841,
+      "end_err": -0.0404
+     },
+     {
+      "word": "can",
+      "start_err": -0.1104,
+      "end_err": -0.1083
+     },
+     {
+      "word": "I",
+      "start_err": -0.1782,
+      "end_err": -0.0141
+     },
+     {
+      "word": "help",
+      "start_err": -0.0841,
+      "end_err": -0.0656
+     },
+     {
+      "word": "you",
+      "start_err": -0.1356,
+      "end_err": 0.0026
+     },
+     {
+      "word": "A",
+      "start_err": 0.0226,
+      "end_err": -0.0029
+     },
+     {
+      "word": "storm",
+      "start_err": -0.0729,
+      "end_err": -0.1686
+     },
+     {
+      "word": "near",
+      "start_err": -0.2732,
+      "end_err": -0.122
+     },
+     {
+      "word": "the",
+      "start_err": -0.192,
+      "end_err": -0.0694
+     },
+     {
+      "word": "library",
+      "start_err": -0.1394,
+      "end_err": -0.2121
+     },
+     {
+      "word": "is",
+      "start_err": -0.2821,
+      "end_err": -0.1371
+     },
+     {
+      "word": "blocked",
+      "start_err": -0.2071,
+      "end_err": -0.1926
+     },
+     {
+      "word": "You",
+      "start_err": 0.0174,
+      "end_err": -0.1006
+     },
+     {
+      "word": "can",
+      "start_err": -0.1706,
+      "end_err": -0.1351
+     },
+     {
+      "word": "reach",
+      "start_err": -0.2051,
+      "end_err": -0.1966
+     },
+     {
+      "word": "me",
+      "start_err": -0.2666,
+      "end_err": -0.0515
+     },
+     {
+      "word": "at",
+      "start_err": -0.1215,
+      "end_err": -0.0641
+     },
+     {
+      "word": "Thank",
+      "start_err": 0.0029,
+      "end_err": -0.1086
+     },
+     {
+      "word": "you",
+      "start_err": -0.1786,
+      "end_err": -0.0404
+     },
+     {
+      "word": "A",
+      "start_err": 0.0096,
+      "end_err": -0.0231
+     },
+     {
+      "word": "crew",
+      "start_err": -0.0931,
+      "end_err": -0.104
+     },
+     {
+      "word": "will",
+      "start_err": -0.174,
+      "end_err": -0.0769
+     },
+     {
+      "word": "look",
+      "start_err": -0.1469,
+      "end_err": -0.1031
+     },
+     {
+      "word": "at",
+      "start_err": -0.1731,
+      "end_err": -0.0134
+     },
+     {
+      "word": "it",
+      "start_err": -0.0834,
+      "end_err": 0.0455
+     },
+     {
+      "word": "today",
+      "start_err": -0.0245,
+      "end_err": -0.0421
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-971-P01",
+      "category": "PHONE_NUMBER",
+      "text": "732-555-0148",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.4,
+      "interval": [
+       10.52,
+       14.14
+      ],
+      "quality": "GOOD",
+      "action": "HUMAN_REVIEW_REQUIRED",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "732-555-0148",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       10.6541,
+       14.2371
+      ],
+      "matched": "TEST-971-P01",
+      "actual_action": "HUMAN_REVIEW_REQUIRED",
+      "escalation_correct": false,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.1341,
+       "end_err": -0.0971
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "escalated to reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.004,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 15.6791,
+    "asr_s": 0.745,
+    "rtf": 0.0387
+   },
+   {
+    "id": "slow_digits",
+    "condition": "digits spoken slowly, one at a time",
+    "transcript": "What number should the inspector call my number is eight five six five five five zero one nine two?\nGot it. Thank you",
+    "wer": {
+     "wer": 0.0,
+     "edits": 0,
+     "reference_tokens": 23
+    },
+    "workflow_s": 0.363,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-972-S01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "What",
+      "start_err": -0.3,
+      "end_err": -0.0283
+     },
+     {
+      "word": "number",
+      "start_err": -0.0983,
+      "end_err": -0.0791
+     },
+     {
+      "word": "should",
+      "start_err": -0.1491,
+      "end_err": -0.0854
+     },
+     {
+      "word": "the",
+      "start_err": -0.1554,
+      "end_err": -0.0337
+     },
+     {
+      "word": "inspector",
+      "start_err": -0.1038,
+      "end_err": -0.2376
+     },
+     {
+      "word": "call",
+      "start_err": -0.3076,
+      "end_err": -0.0752
+     },
+     {
+      "word": "My",
+      "start_err": -0.6753,
+      "end_err": -0.1351
+     },
+     {
+      "word": "number",
+      "start_err": -0.2471,
+      "end_err": -0.2652
+     },
+     {
+      "word": "is",
+      "start_err": -0.3772,
+      "end_err": -0.2871
+     },
+     {
+      "word": "8",
+      "start_err": -0.3991,
+      "end_err": -0.1678
+     },
+     {
+      "word": "5",
+      "start_err": -0.5677,
+      "end_err": -0.3536
+     },
+     {
+      "word": "6",
+      "start_err": -0.7536,
+      "end_err": -0.4845
+     },
+     {
+      "word": "5",
+      "start_err": -0.8845,
+      "end_err": -0.3904
+     },
+     {
+      "word": "5",
+      "start_err": -0.7904,
+      "end_err": -0.4162
+     },
+     {
+      "word": "5",
+      "start_err": -0.8162,
+      "end_err": -0.4021
+     },
+     {
+      "word": "0",
+      "start_err": -0.8021,
+      "end_err": -0.2788
+     },
+     {
+      "word": "1",
+      "start_err": -0.6788,
+      "end_err": -0.1777
+     },
+     {
+      "word": "9",
+      "start_err": -0.5777,
+      "end_err": -0.3095
+     },
+     {
+      "word": "2",
+      "start_err": -0.7095,
+      "end_err": -0.1388
+     },
+     {
+      "word": "Got",
+      "start_err": 0.0012,
+      "end_err": -0.0335
+     },
+     {
+      "word": "it",
+      "start_err": -0.1035,
+      "end_err": 0.0254
+     },
+     {
+      "word": "thank",
+      "start_err": -0.1846,
+      "end_err": -0.1161
+     },
+     {
+      "word": "you",
+      "start_err": -0.1861,
+      "end_err": -0.0279
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-972-S01",
+      "category": "PHONE_NUMBER",
+      "text": "eight five six five five five zero one nine two",
+      "detector": "spoken-digits-rule:10-digits",
+      "score": 0.6,
+      "interval": [
+       5.54,
+       17.56
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "8, 5, 6, 5, 5, 5, 0, 1, 9, 2",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       5.9391,
+       17.6988
+      ],
+      "matched": "TEST-972-S01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": -0.3991,
+       "end_err": -0.1388
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [
+     "audio: TEST-972-S01: timestamps are uncertain (recognizer probability 0.41 for 'eight' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.003,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 9.3282,
+    "asr_s": 0.192,
+    "rtf": 0.0091
+   },
+   {
+    "id": "multiple_pii",
+    "condition": "multiple PII occurrences (number said twice, plus a name)",
+    "transcript": "Who am I speaking with?\nThis is Delia Marchetti. My cell is 201-555-0133.\nCould you repeat the number?\nSure. It is 201-555-0133.",
+    "wer": {
+     "wer": 0.0,
+     "edits": 0,
+     "reference_tokens": 40
+    },
+    "workflow_s": 0.814,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "tot",
+     "finalize_recommendations"
+    ],
+    "tot_ran": true,
+    "qa_decisions": {
+     "TEST-973-P01": "AMBIGUOUS",
+     "TEST-973-P02": "CLEAR",
+     "TEST-973-P03": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Who",
+      "start_err": -0.3,
+      "end_err": -0.0868
+     },
+     {
+      "word": "am",
+      "start_err": -0.1568,
+      "end_err": -0.094
+     },
+     {
+      "word": "I",
+      "start_err": -0.164,
+      "end_err": 0.0001
+     },
+     {
+      "word": "speaking",
+      "start_err": -0.0699,
+      "end_err": -0.2267
+     },
+     {
+      "word": "with",
+      "start_err": -0.2968,
+      "end_err": 0.1029
+     },
+     {
+      "word": "is",
+      "start_err": -0.2316,
+      "end_err": -0.1266
+     },
+     {
+      "word": "Delia",
+      "start_err": -0.1966,
+      "end_err": -0.0196
+     },
+     {
+      "word": "Marchetti",
+      "start_err": -0.0896,
+      "end_err": -0.0429
+     },
+     {
+      "word": "My",
+      "start_err": 0.0071,
+      "end_err": -0.0379
+     },
+     {
+      "word": "cell",
+      "start_err": -0.1079,
+      "end_err": -0.1089
+     },
+     {
+      "word": "is",
+      "start_err": -0.1789,
+      "end_err": -0.1339
+     },
+     {
+      "word": "Could",
+      "start_err": -0.0189,
+      "end_err": -0.1114
+     },
+     {
+      "word": "you",
+      "start_err": -0.1814,
+      "end_err": -0.0631
+     },
+     {
+      "word": "repeat",
+      "start_err": -0.1331,
+      "end_err": -0.0861
+     },
+     {
+      "word": "the",
+      "start_err": -0.1561,
+      "end_err": -0.0745
+     },
+     {
+      "word": "number",
+      "start_err": -0.1445,
+      "end_err": -0.2054
+     },
+     {
+      "word": "Sure",
+      "start_err": 0.1346,
+      "end_err": -0.1594
+     },
+     {
+      "word": "it",
+      "start_err": 0.0106,
+      "end_err": -0.0756
+     },
+     {
+      "word": "is",
+      "start_err": -0.1456,
+      "end_err": -0.1406
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-973-P01",
+      "category": "PERSON_NAME",
+      "text": "Delia Marchetti",
+      "detector": "presidio:PERSON",
+      "score": 0.85,
+      "interval": [
+       3.42,
+       4.74
+      ],
+      "quality": "GOOD",
+      "action": "HUMAN_REVIEW_REQUIRED",
+      "citations": [
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What public policies are expressed in OPRA?",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?"
+      ]
+     },
+     {
+      "finding_id": "TEST-973-P02",
+      "category": "PHONE_NUMBER",
+      "text": "201-555-0133",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       6.38,
+       10.02
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     },
+     {
+      "finding_id": "TEST-973-P03",
+      "category": "PHONE_NUMBER",
+      "text": "201-555-0133",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       14.78,
+       18.36
+      ],
+      "quality": "GOOD",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "Delia Marchetti",
+      "category": "PERSON_NAME",
+      "expected_action": "HUMAN_REVIEW_REQUIRED",
+      "truth": [
+       3.6166,
+       4.7829
+      ],
+      "matched": "TEST-973-P01",
+      "actual_action": "HUMAN_REVIEW_REQUIRED",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.1966,
+       "end_err": -0.0429
+      },
+      "timestamp_coverage": 1.0,
+      "coverage": 0.0,
+      "outcome": "escalated to reviewer"
+     },
+     {
+      "text": "201-555-0133",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       6.5839,
+       10.1589
+      ],
+      "matched": "TEST-973-P02",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": -0.2039,
+       "end_err": -0.1389
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     },
+     {
+      "text": "201-555-0133",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       14.9906,
+       18.5656
+      ],
+      "matched": "TEST-973-P03",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.2106,
+       "end_err": -0.2056
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 1.0,
+      "outcome": "muted"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 10,
+    "citations_valid": 10,
+    "finalization_blockers": [
+     "audio: TEST-973-P02: timestamps are uncertain (recognizer probability 0.49 for '201' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.003,
+    "render_valid": true,
+    "muted_intervals": [
+     [
+      14.28,
+      18.86
+     ]
+    ],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 4.58,
+    "excess_muted_s": 1.005,
+    "non_sensitive_s": 11.1493,
+    "asr_s": 0.268,
+    "rtf": 0.0138
+   },
+   {
+    "id": "background_noise",
+    "condition": "background noise (white noise, 8 dB SNR)",
+    "transcript": "Township Clerk's Office\nI am calling about today's permit. My number is 973-555-0161.\nWe will call you back this afternoon.",
+    "wer": {
+     "wer": 0.0345,
+     "edits": 1,
+     "reference_tokens": 29
+    },
+    "workflow_s": 0.624,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-974-P01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Township",
+      "start_err": -0.3,
+      "end_err": -0.1266
+     },
+     {
+      "word": "clerk's",
+      "start_err": -0.1966,
+      "end_err": 0.2915
+     },
+     {
+      "word": "office",
+      "start_err": 0.2215,
+      "end_err": -0.1257
+     },
+     {
+      "word": "I",
+      "start_err": -0.7258,
+      "end_err": -0.0644
+     },
+     {
+      "word": "am",
+      "start_err": -0.1344,
+      "end_err": -0.1321
+     },
+     {
+      "word": "calling",
+      "start_err": -0.2021,
+      "end_err": -0.2464
+     },
+     {
+      "word": "about",
+      "start_err": -0.3164,
+      "end_err": -0.164
+     },
+     {
+      "word": "My",
+      "start_err": -0.0329,
+      "end_err": -0.0579
+     },
+     {
+      "word": "number",
+      "start_err": -0.1279,
+      "end_err": -0.2149
+     },
+     {
+      "word": "is",
+      "start_err": -0.2849,
+      "end_err": -0.1599
+     },
+     {
+      "word": "We",
+      "start_err": 0.1073,
+      "end_err": -0.0878
+     },
+     {
+      "word": "will",
+      "start_err": -0.1578,
+      "end_err": -0.1206
+     },
+     {
+      "word": "call",
+      "start_err": -0.1906,
+      "end_err": -0.1183
+     },
+     {
+      "word": "you",
+      "start_err": -0.1882,
+      "end_err": -0.09
+     },
+     {
+      "word": "back",
+      "start_err": -0.16,
+      "end_err": -0.1279
+     },
+     {
+      "word": "this",
+      "start_err": -0.1979,
+      "end_err": -0.0809
+     },
+     {
+      "word": "afternoon",
+      "start_err": -0.1509,
+      "end_err": -0.1781
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-974-P01",
+      "category": "PHONE_NUMBER",
+      "text": "973-555-0161",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       7.1,
+       10.86
+      ],
+      "quality": "GOOD",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "973-555-0161",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       7.3299,
+       11.0527
+      ],
+      "matched": "TEST-974-P01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.2299,
+       "end_err": -0.1927
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 1.0,
+      "outcome": "muted"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.004,
+    "render_valid": true,
+    "muted_intervals": [
+     [
+      6.6,
+      11.36
+     ]
+    ],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 4.76,
+    "excess_muted_s": 1.0372,
+    "non_sensitive_s": 11.8753,
+    "asr_s": 0.705,
+    "rtf": 0.0452
+   },
+   {
+    "id": "long_pauses",
+    "condition": "long pauses between words",
+    "transcript": "Go ahead. Call her.\nFade number two. Call is 609-555-0177.\nAfter six.\nUnderstood.",
+    "wer": {
+     "wer": 0.1905,
+     "edits": 4,
+     "reference_tokens": 21
+    },
+    "workflow_s": 0.353,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-975-P01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Go",
+      "start_err": -0.3,
+      "end_err": -0.041
+     },
+     {
+      "word": "ahead",
+      "start_err": -0.251,
+      "end_err": 0.0169
+     },
+     {
+      "word": "number",
+      "start_err": -0.3251,
+      "end_err": -0.1521
+     },
+     {
+      "word": "call",
+      "start_err": 0.1585,
+      "end_err": -0.1153
+     },
+     {
+      "word": "is",
+      "start_err": -0.3952,
+      "end_err": -0.1103
+     },
+     {
+      "word": "after",
+      "start_err": -0.1625,
+      "end_err": -0.1612
+     },
+     {
+      "word": "six",
+      "start_err": -0.4412,
+      "end_err": -0.2191
+     },
+     {
+      "word": "Understood",
+      "start_err": 0.0209,
+      "end_err": -0.0841
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-975-P01",
+      "category": "PHONE_NUMBER",
+      "text": "609-555-0177",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       6.98,
+       11.16
+      ],
+      "quality": "GOOD",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "609-555-0177",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       7.3703,
+       11.3225
+      ],
+      "matched": "TEST-975-P01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.3903,
+       "end_err": -0.1625
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 1.0,
+      "outcome": "muted"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.004,
+    "render_valid": true,
+    "muted_intervals": [
+     [
+      6.48,
+      11.66
+     ]
+    ],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 5.18,
+    "excess_muted_s": 1.2278,
+    "non_sensitive_s": 14.8918,
+    "asr_s": 0.538,
+    "rtf": 0.0286
+   },
+   {
+    "id": "false_positive",
+    "condition": "numbers that are not personal information",
+    "transcript": "Road Department work order two zero two six zero four one seven needs fifteen cones and three barricades\nticket four thousand four hundred and seventy one is closed\nThanks, I will update the order",
+    "wer": {
+     "wer": 0.1875,
+     "edits": 6,
+     "reference_tokens": 32
+    },
+    "workflow_s": 0.051,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {},
+    "word_timing": [
+     {
+      "word": "Road",
+      "start_err": -0.3,
+      "end_err": -0.0809
+     },
+     {
+      "word": "department",
+      "start_err": -0.1509,
+      "end_err": -0.072
+     },
+     {
+      "word": "Work",
+      "start_err": -0.672,
+      "end_err": -0.1236
+     },
+     {
+      "word": "order",
+      "start_err": -0.1936,
+      "end_err": -0.1221
+     },
+     {
+      "word": "needs",
+      "start_err": -0.2019,
+      "end_err": -0.1794
+     },
+     {
+      "word": "cones",
+      "start_err": -0.3134,
+      "end_err": -0.3321
+     },
+     {
+      "word": "and",
+      "start_err": -0.4021,
+      "end_err": -0.1105
+     },
+     {
+      "word": "3",
+      "start_err": -0.1805,
+      "end_err": -0.1025
+     },
+     {
+      "word": "barricades",
+      "start_err": -0.1725,
+      "end_err": 0.1655
+     },
+     {
+      "word": "Ticket",
+      "start_err": -0.2845,
+      "end_err": -0.2644
+     },
+     {
+      "word": "is",
+      "start_err": -0.13,
+      "end_err": -0.125
+     },
+     {
+      "word": "closed",
+      "start_err": -0.195,
+      "end_err": -0.0974
+     },
+     {
+      "word": "Thanks",
+      "start_err": -0.0774,
+      "end_err": -0.1114
+     },
+     {
+      "word": "I",
+      "start_err": -0.3614,
+      "end_err": -0.0172
+     },
+     {
+      "word": "will",
+      "start_err": -0.0872,
+      "end_err": -0.0901
+     },
+     {
+      "word": "update",
+      "start_err": -0.1601,
+      "end_err": -0.0981
+     },
+     {
+      "word": "the",
+      "start_err": -0.1681,
+      "end_err": -0.0665
+     },
+     {
+      "word": "order",
+      "start_err": -0.1365,
+      "end_err": -0.1009
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [],
+    "items": [],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.002,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 17.5209,
+    "asr_s": 0.712,
+    "rtf": 0.0406
+   },
+   {
+    "id": "poor_transcription",
+    "condition": "fast speech in heavy noise (poor transcription expected)",
+    "transcript": "Park, department, go ahead.\nPark, you've got to keep by-by-by feeling when they're having fun.\nWill you?",
+    "wer": {
+     "wer": 0.8182,
+     "edits": 18,
+     "reference_tokens": 22
+    },
+    "workflow_s": 0.052,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {},
+    "word_timing": [
+     {
+      "word": "department",
+      "start_err": 0.0071,
+      "end_err": -0.214
+     },
+     {
+      "word": "go",
+      "start_err": -0.084,
+      "end_err": -0.065
+     },
+     {
+      "word": "ahead",
+      "start_err": -0.135,
+      "end_err": -0.0671
+     },
+     {
+      "word": "Will",
+      "start_err": -0.114,
+      "end_err": -0.1369
+     }
+    ],
+    "transcript_flagged": [
+     "the recognizer was unsure of 56% of the words (probability below 0.5; limit 25%), so sensitive details may have been misheard and not detected"
+    ],
+    "findings": [],
+    "items": [
+     {
+      "text": "862-555-0119",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       3.8674,
+       5.3916
+      ],
+      "matched": null,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [
+     "audio: the recognizer was unsure of 56% of the words (probability below 0.5; limit 25%), so sensitive details may have been misheard and not detected; listen to the whole recording, add redactions for anything missed, then confirm the transcript review"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.001,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 6.5847,
+    "asr_s": 0.208,
+    "rtf": 0.0257
+   },
+   {
+    "id": "missing_policy_evidence",
+    "condition": "PII with no policy basis in the corpus (IP address)",
+    "transcript": "library help desk they kiosk shows IP address two zero three point zero point\none one three point four five on the error screen I will pass that to the\ntechnician",
+    "wer": {
+     "wer": 0.1429,
+     "edits": 4,
+     "reference_tokens": 28
+    },
+    "workflow_s": 0.051,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {},
+    "word_timing": [
+     {
+      "word": "Library",
+      "start_err": -0.3,
+      "end_err": -0.1709
+     },
+     {
+      "word": "help",
+      "start_err": -0.2409,
+      "end_err": -0.1024
+     },
+     {
+      "word": "desk",
+      "start_err": -0.1724,
+      "end_err": -0.0576
+     },
+     {
+      "word": "kiosk",
+      "start_err": -0.125,
+      "end_err": 0.041
+     },
+     {
+      "word": "shows",
+      "start_err": -0.029,
+      "end_err": -0.1465
+     },
+     {
+      "word": "IP",
+      "start_err": -0.2165,
+      "end_err": -0.2272
+     },
+     {
+      "word": "address",
+      "start_err": -0.2972,
+      "end_err": -0.2356
+     },
+     {
+      "word": "on",
+      "start_err": -0.1765,
+      "end_err": -0.1002
+     },
+     {
+      "word": "the",
+      "start_err": -0.1702,
+      "end_err": -0.0676
+     },
+     {
+      "word": "error",
+      "start_err": -0.1376,
+      "end_err": -0.072
+     },
+     {
+      "word": "screen",
+      "start_err": -0.142,
+      "end_err": -0.17
+     },
+     {
+      "word": "I",
+      "start_err": -0.77,
+      "end_err": -0.0259
+     },
+     {
+      "word": "will",
+      "start_err": -0.0959,
+      "end_err": -0.1187
+     },
+     {
+      "word": "pass",
+      "start_err": -0.1887,
+      "end_err": -0.144
+     },
+     {
+      "word": "that",
+      "start_err": -0.214,
+      "end_err": -0.0645
+     },
+     {
+      "word": "to",
+      "start_err": -0.1345,
+      "end_err": -0.0473
+     },
+     {
+      "word": "the",
+      "start_err": -0.1172,
+      "end_err": -0.0556
+     },
+     {
+      "word": "technician",
+      "start_err": -0.1256,
+      "end_err": -0.2067
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [],
+    "items": [
+     {
+      "text": "203.0.113.45",
+      "category": "IP_ADDRESS",
+      "expected_action": "HUMAN_REVIEW_REQUIRED",
+      "truth": [
+       5.4856,
+       9.1265
+      ],
+      "matched": null,
+      "coverage": 0.0,
+      "outcome": "SILENT MISS"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.002,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 11.7258,
+    "asr_s": 0.409,
+    "rtf": 0.0266
+   },
+   {
+    "id": "inaccurate_timestamps",
+    "condition": "recognizer timestamps shifted 0.6 s late (simulated after transcription)",
+    "transcript": "Water utility how can I help there is a leak by a school my number is\n732-555-0186 a crew is on the way",
+    "wer": {
+     "wer": 0.0312,
+     "edits": 1,
+     "reference_tokens": 32
+    },
+    "workflow_s": 0.369,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-979-P01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Water",
+      "start_err": -0.3,
+      "end_err": -0.0633
+     },
+     {
+      "word": "utility",
+      "start_err": -0.1332,
+      "end_err": -0.1501
+     },
+     {
+      "word": "how",
+      "start_err": -0.4001,
+      "end_err": -0.0446
+     },
+     {
+      "word": "can",
+      "start_err": -0.1146,
+      "end_err": -0.1125
+     },
+     {
+      "word": "I",
+      "start_err": -0.1825,
+      "end_err": -0.0184
+     },
+     {
+      "word": "help",
+      "start_err": -0.0884,
+      "end_err": -0.0699
+     },
+     {
+      "word": "There",
+      "start_err": -0.6699,
+      "end_err": -0.0937
+     },
+     {
+      "word": "is",
+      "start_err": -0.1638,
+      "end_err": -0.1387
+     },
+     {
+      "word": "a",
+      "start_err": -0.2088,
+      "end_err": -0.0486
+     },
+     {
+      "word": "leak",
+      "start_err": -0.1186,
+      "end_err": -0.1023
+     },
+     {
+      "word": "by",
+      "start_err": -0.1722,
+      "end_err": -0.0448
+     },
+     {
+      "word": "school",
+      "start_err": -0.0821,
+      "end_err": -0.1095
+     },
+     {
+      "word": "My",
+      "start_err": -0.5595,
+      "end_err": -0.0445
+     },
+     {
+      "word": "number",
+      "start_err": -0.1145,
+      "end_err": -0.1615
+     },
+     {
+      "word": "is",
+      "start_err": -0.2315,
+      "end_err": -0.1465
+     },
+     {
+      "word": "A",
+      "start_err": -0.7036,
+      "end_err": 0.0036
+     },
+     {
+      "word": "crew",
+      "start_err": -0.0664,
+      "end_err": -0.0972
+     },
+     {
+      "word": "is",
+      "start_err": -0.1672,
+      "end_err": -0.0626
+     },
+     {
+      "word": "on",
+      "start_err": -0.1326,
+      "end_err": -0.0529
+     },
+     {
+      "word": "the",
+      "start_err": -0.1229,
+      "end_err": -0.0613
+     },
+     {
+      "word": "way",
+      "start_err": -0.1313,
+      "end_err": -0.0223
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-979-P01",
+      "category": "PHONE_NUMBER",
+      "text": "732-555-0186",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       9.36,
+       12.6
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "732-555-0186",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       8.4365,
+       12.1036
+      ],
+      "matched": "TEST-979-P01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": 0.9235,
+       "end_err": 0.4964
+      },
+      "timestamp_coverage": 0.8845,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [
+     "audio: TEST-979-P01: timestamps are uncertain (recognizer probability 0.29 for '732' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.002,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 11.8952,
+    "asr_s": 0.5,
+    "rtf": 0.0321
+   },
+   {
+    "id": "stereo",
+    "condition": "stereo recording (dispatcher left, caller right)",
+    "transcript": "sanitation how can I help my trash was missed my number is five five one five\nfive five zero one two four we will send a truck tomorrow",
+    "wer": {
+     "wer": 0.0,
+     "edits": 0,
+     "reference_tokens": 28
+    },
+    "workflow_s": 0.373,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-980-S01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Sanitation",
+      "start_err": -0.3,
+      "end_err": -0.3037
+     },
+     {
+      "word": "how",
+      "start_err": -0.5537,
+      "end_err": -0.0382
+     },
+     {
+      "word": "can",
+      "start_err": -0.1083,
+      "end_err": -0.1261
+     },
+     {
+      "word": "I",
+      "start_err": -0.1961,
+      "end_err": -0.012
+     },
+     {
+      "word": "help",
+      "start_err": -0.082,
+      "end_err": -0.0635
+     },
+     {
+      "word": "My",
+      "start_err": -0.6635,
+      "end_err": -0.0285
+     },
+     {
+      "word": "trash",
+      "start_err": -0.0985,
+      "end_err": -0.1479
+     },
+     {
+      "word": "was",
+      "start_err": -0.2179,
+      "end_err": -0.1744
+     },
+     {
+      "word": "missed",
+      "start_err": -0.2444,
+      "end_err": -0.0805
+     },
+     {
+      "word": "My",
+      "start_err": -0.5305,
+      "end_err": -0.0555
+     },
+     {
+      "word": "number",
+      "start_err": -0.1255,
+      "end_err": -0.1325
+     },
+     {
+      "word": "is",
+      "start_err": -0.2025,
+      "end_err": -0.1175
+     },
+     {
+      "word": "We",
+      "start_err": -0.5499,
+      "end_err": -0.0649
+     },
+     {
+      "word": "will",
+      "start_err": -0.1349,
+      "end_err": -0.0777
+     },
+     {
+      "word": "send",
+      "start_err": -0.1477,
+      "end_err": -0.11
+     },
+     {
+      "word": "a",
+      "start_err": -0.18,
+      "end_err": -0.0127
+     },
+     {
+      "word": "truck",
+      "start_err": -0.0827,
+      "end_err": -0.0914
+     },
+     {
+      "word": "tomorrow",
+      "start_err": -0.1614,
+      "end_err": -0.2104
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-980-S01",
+      "category": "PHONE_NUMBER",
+      "text": "five five one five\nfive five zero one two four",
+      "detector": "spoken-digits-rule:10-digits",
+      "score": 0.6,
+      "interval": [
+       7.2,
+       11.08
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "551-555-0124",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       7.3875,
+       11.0299
+      ],
+      "matched": "TEST-980-S01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": -0.1875,
+       "end_err": 0.0501
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [
+     "audio: TEST-980-S01: timestamps are uncertain (recognizer probability 0.26 for 'five' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.004,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 2,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 11.348,
+    "asr_s": 0.207,
+    "rtf": 0.0138
+   }
+  ]
+ },
+ "after_fix": {
+  "summary": {
+   "cases": 10,
+   "wer": {
+    "mean": 0.143,
+    "pooled": 0.119
+   },
+   "pii": {
+    "true_positives": 10,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1.0,
+    "recall": 0.9091
+   },
+   "word_timing": {
+    "matched_words": 174,
+    "abs_start_err": {
+     "n": 174,
+     "mean": 0.2291,
+     "median": 0.1723,
+     "p95": 0.6788,
+     "max": 0.8845,
+     "min": 0.0012
+    },
+    "abs_end_err": {
+     "n": 174,
+     "mean": 0.1174,
+     "median": 0.1023,
+     "p95": 0.2871,
+     "max": 0.4845,
+     "min": 0.0001
+    },
+    "padding_needed_start": {
+     "n": 174,
+     "mean": 0.0046,
+     "median": 0.0,
+     "p95": 0.0096,
+     "max": 0.2215,
+     "min": 0.0
+    },
+    "padding_needed_end": {
+     "n": 174,
+     "mean": 0.1134,
+     "median": 0.1004,
+     "p95": 0.2788,
+     "max": 0.4845,
+     "min": 0.0
+    }
+   },
+   "pii_span_timing_excluding_simulated_shift": {
+    "n": 9,
+    "padding_needed_start": {
+     "n": 9,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "min": 0.0
+    },
+    "padding_needed_end": {
+     "n": 9,
+     "mean": 0.1206,
+     "median": 0.1388,
+     "p95": 0.2056,
+     "max": 0.2056,
+     "min": 0.0
+    }
+   },
+   "pii_span_timing_all": {
+    "n": 10,
+    "start_err": {
+     "n": 10,
+     "mean": -0.1334,
+     "median": -0.2072,
+     "p95": 0.9235,
+     "max": 0.9235,
+     "min": -0.3991
+    },
+    "end_err": {
+     "n": 10,
+     "mean": -0.0538,
+     "median": -0.1227,
+     "p95": 0.4964,
+     "max": 0.4964,
+     "min": -0.2056
+    }
+   },
+   "outcomes": {
+    "escalated to reviewer": 3,
+    "finalization blocked for reviewer": 5,
+    "muted": 3
+   },
+   "silent_misses": [],
+   "timestamp_coverage": {
+    "n": 10,
+    "mean": 0.9884,
+    "median": 1.0,
+    "p95": 1.0,
+    "max": 1.0,
+    "min": 0.8845
+   },
+   "transcript_flagged_cases": [
+    "poor_transcription"
+   ],
+   "redaction_coverage": {
+    "items_expected_redacted": 9,
+    "mean": 0.3333,
+    "fully_covered": 3,
+    "not_covered": 6
+   },
+   "excess_muting": {
+    "seconds": 3.27,
+    "fraction_of_non_sensitive_audio": 0.0268
+   },
+   "citations": {
+    "checked": 35,
+    "valid": 35,
+    "expected_provision_cited": "8/8"
+   },
+   "escalation": {
+    "correct": 9,
+    "evaluated": 10,
+    "unsupported_redact_recommendations": 0
+   },
+   "audio_blocked_cases": [
+    "slow_digits",
+    "multiple_pii",
+    "poor_transcription",
+    "inaccurate_timestamps",
+    "stereo"
+   ],
+   "tot_ran_cases": [
+    "clear_phone",
+    "multiple_pii"
+   ],
+   "verification": {
+    "all_channels_muted": true,
+    "outside_unchanged": true,
+    "render_valid": true
+   },
+   "secondary_leaks": {},
+   "latency_s": {
+    "asr_mean": 0.448,
+    "rtf_mean": 0.0274,
+    "workflow_mean": 0.987,
+    "render_mean": 0.0034
+   }
+  },
+  "cases": [
+   {
+    "id": "clear_phone",
+    "condition": "clearly spoken personal phone number",
+    "transcript": "Public Works, how can I help you?\nA storm drains near the library is blocked.\nYou can reach me at 732-555-0148.\nThank you. A crew will look at it today.",
+    "wer": {
+     "wer": 0.0256,
+     "edits": 1,
+     "reference_tokens": 39
+    },
+    "workflow_s": 5.714,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "tot",
+     "finalize_recommendations"
+    ],
+    "tot_ran": true,
+    "qa_decisions": {
+     "TEST-971-P01": "AMBIGUOUS"
+    },
+    "word_timing": [
+     {
+      "word": "Public",
+      "start_err": -0.3,
+      "end_err": -0.0814
+     },
+     {
+      "word": "works",
+      "start_err": -0.1514,
+      "end_err": -0.0859
+     },
+     {
+      "word": "how",
+      "start_err": 0.0841,
+      "end_err": -0.0404
+     },
+     {
+      "word": "can",
+      "start_err": -0.1104,
+      "end_err": -0.1083
+     },
+     {
+      "word": "I",
+      "start_err": -0.1782,
+      "end_err": -0.0141
+     },
+     {
+      "word": "help",
+      "start_err": -0.0841,
+      "end_err": -0.0656
+     },
+     {
+      "word": "you",
+      "start_err": -0.1356,
+      "end_err": 0.0026
+     },
+     {
+      "word": "A",
+      "start_err": 0.0226,
+      "end_err": -0.0029
+     },
+     {
+      "word": "storm",
+      "start_err": -0.0729,
+      "end_err": -0.1686
+     },
+     {
+      "word": "near",
+      "start_err": -0.2732,
+      "end_err": -0.122
+     },
+     {
+      "word": "the",
+      "start_err": -0.192,
+      "end_err": -0.0694
+     },
+     {
+      "word": "library",
+      "start_err": -0.1394,
+      "end_err": -0.2121
+     },
+     {
+      "word": "is",
+      "start_err": -0.2821,
+      "end_err": -0.1371
+     },
+     {
+      "word": "blocked",
+      "start_err": -0.2071,
+      "end_err": -0.1926
+     },
+     {
+      "word": "You",
+      "start_err": 0.0174,
+      "end_err": -0.1006
+     },
+     {
+      "word": "can",
+      "start_err": -0.1706,
+      "end_err": -0.1351
+     },
+     {
+      "word": "reach",
+      "start_err": -0.2051,
+      "end_err": -0.1966
+     },
+     {
+      "word": "me",
+      "start_err": -0.2666,
+      "end_err": -0.0515
+     },
+     {
+      "word": "at",
+      "start_err": -0.1215,
+      "end_err": -0.0641
+     },
+     {
+      "word": "Thank",
+      "start_err": 0.0029,
+      "end_err": -0.1086
+     },
+     {
+      "word": "you",
+      "start_err": -0.1786,
+      "end_err": -0.0404
+     },
+     {
+      "word": "A",
+      "start_err": 0.0096,
+      "end_err": -0.0231
+     },
+     {
+      "word": "crew",
+      "start_err": -0.0931,
+      "end_err": -0.104
+     },
+     {
+      "word": "will",
+      "start_err": -0.174,
+      "end_err": -0.0769
+     },
+     {
+      "word": "look",
+      "start_err": -0.1469,
+      "end_err": -0.1031
+     },
+     {
+      "word": "at",
+      "start_err": -0.1731,
+      "end_err": -0.0134
+     },
+     {
+      "word": "it",
+      "start_err": -0.0834,
+      "end_err": 0.0455
+     },
+     {
+      "word": "today",
+      "start_err": -0.0245,
+      "end_err": -0.0421
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-971-P01",
+      "category": "PHONE_NUMBER",
+      "text": "732-555-0148",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.4,
+      "interval": [
+       10.52,
+       14.14
+      ],
+      "quality": "GOOD",
+      "action": "HUMAN_REVIEW_REQUIRED",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "732-555-0148",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       10.6541,
+       14.2371
+      ],
+      "matched": "TEST-971-P01",
+      "actual_action": "HUMAN_REVIEW_REQUIRED",
+      "escalation_correct": false,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.1341,
+       "end_err": -0.0971
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "escalated to reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.003,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 15.6791,
+    "asr_s": 0.745,
+    "rtf": 0.0387
+   },
+   {
+    "id": "slow_digits",
+    "condition": "digits spoken slowly, one at a time",
+    "transcript": "What number should the inspector call my number is eight five six five five five zero one nine two?\nGot it. Thank you",
+    "wer": {
+     "wer": 0.0,
+     "edits": 0,
+     "reference_tokens": 23
+    },
+    "workflow_s": 0.476,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-972-S01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "What",
+      "start_err": -0.3,
+      "end_err": -0.0283
+     },
+     {
+      "word": "number",
+      "start_err": -0.0983,
+      "end_err": -0.0791
+     },
+     {
+      "word": "should",
+      "start_err": -0.1491,
+      "end_err": -0.0854
+     },
+     {
+      "word": "the",
+      "start_err": -0.1554,
+      "end_err": -0.0337
+     },
+     {
+      "word": "inspector",
+      "start_err": -0.1038,
+      "end_err": -0.2376
+     },
+     {
+      "word": "call",
+      "start_err": -0.3076,
+      "end_err": -0.0752
+     },
+     {
+      "word": "My",
+      "start_err": -0.6753,
+      "end_err": -0.1351
+     },
+     {
+      "word": "number",
+      "start_err": -0.2471,
+      "end_err": -0.2652
+     },
+     {
+      "word": "is",
+      "start_err": -0.3772,
+      "end_err": -0.2871
+     },
+     {
+      "word": "8",
+      "start_err": -0.3991,
+      "end_err": -0.1678
+     },
+     {
+      "word": "5",
+      "start_err": -0.5677,
+      "end_err": -0.3536
+     },
+     {
+      "word": "6",
+      "start_err": -0.7536,
+      "end_err": -0.4845
+     },
+     {
+      "word": "5",
+      "start_err": -0.8845,
+      "end_err": -0.3904
+     },
+     {
+      "word": "5",
+      "start_err": -0.7904,
+      "end_err": -0.4162
+     },
+     {
+      "word": "5",
+      "start_err": -0.8162,
+      "end_err": -0.4021
+     },
+     {
+      "word": "0",
+      "start_err": -0.8021,
+      "end_err": -0.2788
+     },
+     {
+      "word": "1",
+      "start_err": -0.6788,
+      "end_err": -0.1777
+     },
+     {
+      "word": "9",
+      "start_err": -0.5777,
+      "end_err": -0.3095
+     },
+     {
+      "word": "2",
+      "start_err": -0.7095,
+      "end_err": -0.1388
+     },
+     {
+      "word": "Got",
+      "start_err": 0.0012,
+      "end_err": -0.0335
+     },
+     {
+      "word": "it",
+      "start_err": -0.1035,
+      "end_err": 0.0254
+     },
+     {
+      "word": "thank",
+      "start_err": -0.1846,
+      "end_err": -0.1161
+     },
+     {
+      "word": "you",
+      "start_err": -0.1861,
+      "end_err": -0.0279
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-972-S01",
+      "category": "PHONE_NUMBER",
+      "text": "eight five six five five five zero one nine two",
+      "detector": "spoken-digits-rule:10-digits",
+      "score": 0.6,
+      "interval": [
+       5.54,
+       17.56
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "8, 5, 6, 5, 5, 5, 0, 1, 9, 2",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       5.9391,
+       17.6988
+      ],
+      "matched": "TEST-972-S01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": -0.3991,
+       "end_err": -0.1388
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [
+     "audio: TEST-972-S01: timestamps are uncertain (recognizer probability 0.41 for 'eight' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.004,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 9.3282,
+    "asr_s": 0.192,
+    "rtf": 0.0091
+   },
+   {
+    "id": "multiple_pii",
+    "condition": "multiple PII occurrences (number said twice, plus a name)",
+    "transcript": "Who am I speaking with?\nThis is Delia Marchetti. My cell is 201-555-0133.\nCould you repeat the number?\nSure. It is 201-555-0133.",
+    "wer": {
+     "wer": 0.0,
+     "edits": 0,
+     "reference_tokens": 40
+    },
+    "workflow_s": 0.961,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "tot",
+     "finalize_recommendations"
+    ],
+    "tot_ran": true,
+    "qa_decisions": {
+     "TEST-973-P01": "AMBIGUOUS",
+     "TEST-973-P02": "CLEAR",
+     "TEST-973-P03": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Who",
+      "start_err": -0.3,
+      "end_err": -0.0868
+     },
+     {
+      "word": "am",
+      "start_err": -0.1568,
+      "end_err": -0.094
+     },
+     {
+      "word": "I",
+      "start_err": -0.164,
+      "end_err": 0.0001
+     },
+     {
+      "word": "speaking",
+      "start_err": -0.0699,
+      "end_err": -0.2267
+     },
+     {
+      "word": "with",
+      "start_err": -0.2968,
+      "end_err": 0.1029
+     },
+     {
+      "word": "is",
+      "start_err": -0.2316,
+      "end_err": -0.1266
+     },
+     {
+      "word": "Delia",
+      "start_err": -0.1966,
+      "end_err": -0.0196
+     },
+     {
+      "word": "Marchetti",
+      "start_err": -0.0896,
+      "end_err": -0.0429
+     },
+     {
+      "word": "My",
+      "start_err": 0.0071,
+      "end_err": -0.0379
+     },
+     {
+      "word": "cell",
+      "start_err": -0.1079,
+      "end_err": -0.1089
+     },
+     {
+      "word": "is",
+      "start_err": -0.1789,
+      "end_err": -0.1339
+     },
+     {
+      "word": "Could",
+      "start_err": -0.0189,
+      "end_err": -0.1114
+     },
+     {
+      "word": "you",
+      "start_err": -0.1814,
+      "end_err": -0.0631
+     },
+     {
+      "word": "repeat",
+      "start_err": -0.1331,
+      "end_err": -0.0861
+     },
+     {
+      "word": "the",
+      "start_err": -0.1561,
+      "end_err": -0.0745
+     },
+     {
+      "word": "number",
+      "start_err": -0.1445,
+      "end_err": -0.2054
+     },
+     {
+      "word": "Sure",
+      "start_err": 0.1346,
+      "end_err": -0.1594
+     },
+     {
+      "word": "it",
+      "start_err": 0.0106,
+      "end_err": -0.0756
+     },
+     {
+      "word": "is",
+      "start_err": -0.1456,
+      "end_err": -0.1406
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-973-P01",
+      "category": "PERSON_NAME",
+      "text": "Delia Marchetti",
+      "detector": "presidio:PERSON",
+      "score": 0.85,
+      "interval": [
+       3.42,
+       4.74
+      ],
+      "quality": "GOOD",
+      "action": "HUMAN_REVIEW_REQUIRED",
+      "citations": [
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What public policies are expressed in OPRA?",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?"
+      ]
+     },
+     {
+      "finding_id": "TEST-973-P02",
+      "category": "PHONE_NUMBER",
+      "text": "201-555-0133",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       6.38,
+       10.02
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     },
+     {
+      "finding_id": "TEST-973-P03",
+      "category": "PHONE_NUMBER",
+      "text": "201-555-0133",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       14.78,
+       18.36
+      ],
+      "quality": "GOOD",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "Delia Marchetti",
+      "category": "PERSON_NAME",
+      "expected_action": "HUMAN_REVIEW_REQUIRED",
+      "truth": [
+       3.6166,
+       4.7829
+      ],
+      "matched": "TEST-973-P01",
+      "actual_action": "HUMAN_REVIEW_REQUIRED",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.1966,
+       "end_err": -0.0429
+      },
+      "timestamp_coverage": 1.0,
+      "coverage": 0.0,
+      "outcome": "escalated to reviewer"
+     },
+     {
+      "text": "201-555-0133",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       6.5839,
+       10.1589
+      ],
+      "matched": "TEST-973-P02",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": -0.2039,
+       "end_err": -0.1389
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     },
+     {
+      "text": "201-555-0133",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       14.9906,
+       18.5656
+      ],
+      "matched": "TEST-973-P03",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.2106,
+       "end_err": -0.2056
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 1.0,
+      "outcome": "muted"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 10,
+    "citations_valid": 10,
+    "finalization_blockers": [
+     "audio: TEST-973-P02: timestamps are uncertain (recognizer probability 0.49 for '201' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.007,
+    "render_valid": true,
+    "muted_intervals": [
+     [
+      14.28,
+      18.86
+     ]
+    ],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 4.58,
+    "excess_muted_s": 1.005,
+    "non_sensitive_s": 11.1493,
+    "asr_s": 0.268,
+    "rtf": 0.0138
+   },
+   {
+    "id": "background_noise",
+    "condition": "background noise (white noise, 8 dB SNR)",
+    "transcript": "Township Clerk's Office\nI am calling about today's permit. My number is 973-555-0161.\nWe will call you back this afternoon.",
+    "wer": {
+     "wer": 0.0345,
+     "edits": 1,
+     "reference_tokens": 29
+    },
+    "workflow_s": 0.424,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-974-P01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Township",
+      "start_err": -0.3,
+      "end_err": -0.1266
+     },
+     {
+      "word": "clerk's",
+      "start_err": -0.1966,
+      "end_err": 0.2915
+     },
+     {
+      "word": "office",
+      "start_err": 0.2215,
+      "end_err": -0.1257
+     },
+     {
+      "word": "I",
+      "start_err": -0.7258,
+      "end_err": -0.0644
+     },
+     {
+      "word": "am",
+      "start_err": -0.1344,
+      "end_err": -0.1321
+     },
+     {
+      "word": "calling",
+      "start_err": -0.2021,
+      "end_err": -0.2464
+     },
+     {
+      "word": "about",
+      "start_err": -0.3164,
+      "end_err": -0.164
+     },
+     {
+      "word": "My",
+      "start_err": -0.0329,
+      "end_err": -0.0579
+     },
+     {
+      "word": "number",
+      "start_err": -0.1279,
+      "end_err": -0.2149
+     },
+     {
+      "word": "is",
+      "start_err": -0.2849,
+      "end_err": -0.1599
+     },
+     {
+      "word": "We",
+      "start_err": 0.1073,
+      "end_err": -0.0878
+     },
+     {
+      "word": "will",
+      "start_err": -0.1578,
+      "end_err": -0.1206
+     },
+     {
+      "word": "call",
+      "start_err": -0.1906,
+      "end_err": -0.1183
+     },
+     {
+      "word": "you",
+      "start_err": -0.1882,
+      "end_err": -0.09
+     },
+     {
+      "word": "back",
+      "start_err": -0.16,
+      "end_err": -0.1279
+     },
+     {
+      "word": "this",
+      "start_err": -0.1979,
+      "end_err": -0.0809
+     },
+     {
+      "word": "afternoon",
+      "start_err": -0.1509,
+      "end_err": -0.1781
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-974-P01",
+      "category": "PHONE_NUMBER",
+      "text": "973-555-0161",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       7.1,
+       10.86
+      ],
+      "quality": "GOOD",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "973-555-0161",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       7.3299,
+       11.0527
+      ],
+      "matched": "TEST-974-P01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.2299,
+       "end_err": -0.1927
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 1.0,
+      "outcome": "muted"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.003,
+    "render_valid": true,
+    "muted_intervals": [
+     [
+      6.6,
+      11.36
+     ]
+    ],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 4.76,
+    "excess_muted_s": 1.0372,
+    "non_sensitive_s": 11.8753,
+    "asr_s": 0.705,
+    "rtf": 0.0452
+   },
+   {
+    "id": "long_pauses",
+    "condition": "long pauses between words",
+    "transcript": "Go ahead. Call her.\nFade number two. Call is 609-555-0177.\nAfter six.\nUnderstood.",
+    "wer": {
+     "wer": 0.1905,
+     "edits": 4,
+     "reference_tokens": 21
+    },
+    "workflow_s": 0.381,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-975-P01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Go",
+      "start_err": -0.3,
+      "end_err": -0.041
+     },
+     {
+      "word": "ahead",
+      "start_err": -0.251,
+      "end_err": 0.0169
+     },
+     {
+      "word": "number",
+      "start_err": -0.3251,
+      "end_err": -0.1521
+     },
+     {
+      "word": "call",
+      "start_err": 0.1585,
+      "end_err": -0.1153
+     },
+     {
+      "word": "is",
+      "start_err": -0.3952,
+      "end_err": -0.1103
+     },
+     {
+      "word": "after",
+      "start_err": -0.1625,
+      "end_err": -0.1612
+     },
+     {
+      "word": "six",
+      "start_err": -0.4412,
+      "end_err": -0.2191
+     },
+     {
+      "word": "Understood",
+      "start_err": 0.0209,
+      "end_err": -0.0841
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-975-P01",
+      "category": "PHONE_NUMBER",
+      "text": "609-555-0177",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       6.98,
+       11.16
+      ],
+      "quality": "GOOD",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "609-555-0177",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       7.3703,
+       11.3225
+      ],
+      "matched": "TEST-975-P01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "GOOD",
+      "span_error": {
+       "start_err": -0.3903,
+       "end_err": -0.1625
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 1.0,
+      "outcome": "muted"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.004,
+    "render_valid": true,
+    "muted_intervals": [
+     [
+      6.48,
+      11.66
+     ]
+    ],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 5.18,
+    "excess_muted_s": 1.2278,
+    "non_sensitive_s": 14.8918,
+    "asr_s": 0.538,
+    "rtf": 0.0286
+   },
+   {
+    "id": "false_positive",
+    "condition": "numbers that are not personal information",
+    "transcript": "Road Department work order two zero two six zero four one seven needs fifteen cones and three barricades\nticket four thousand four hundred and seventy one is closed\nThanks, I will update the order",
+    "wer": {
+     "wer": 0.1875,
+     "edits": 6,
+     "reference_tokens": 32
+    },
+    "workflow_s": 0.053,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {},
+    "word_timing": [
+     {
+      "word": "Road",
+      "start_err": -0.3,
+      "end_err": -0.0809
+     },
+     {
+      "word": "department",
+      "start_err": -0.1509,
+      "end_err": -0.072
+     },
+     {
+      "word": "Work",
+      "start_err": -0.672,
+      "end_err": -0.1236
+     },
+     {
+      "word": "order",
+      "start_err": -0.1936,
+      "end_err": -0.1221
+     },
+     {
+      "word": "needs",
+      "start_err": -0.2019,
+      "end_err": -0.1794
+     },
+     {
+      "word": "cones",
+      "start_err": -0.3134,
+      "end_err": -0.3321
+     },
+     {
+      "word": "and",
+      "start_err": -0.4021,
+      "end_err": -0.1105
+     },
+     {
+      "word": "3",
+      "start_err": -0.1805,
+      "end_err": -0.1025
+     },
+     {
+      "word": "barricades",
+      "start_err": -0.1725,
+      "end_err": 0.1655
+     },
+     {
+      "word": "Ticket",
+      "start_err": -0.2845,
+      "end_err": -0.2644
+     },
+     {
+      "word": "is",
+      "start_err": -0.13,
+      "end_err": -0.125
+     },
+     {
+      "word": "closed",
+      "start_err": -0.195,
+      "end_err": -0.0974
+     },
+     {
+      "word": "Thanks",
+      "start_err": -0.0774,
+      "end_err": -0.1114
+     },
+     {
+      "word": "I",
+      "start_err": -0.3614,
+      "end_err": -0.0172
+     },
+     {
+      "word": "will",
+      "start_err": -0.0872,
+      "end_err": -0.0901
+     },
+     {
+      "word": "update",
+      "start_err": -0.1601,
+      "end_err": -0.0981
+     },
+     {
+      "word": "the",
+      "start_err": -0.1681,
+      "end_err": -0.0665
+     },
+     {
+      "word": "order",
+      "start_err": -0.1365,
+      "end_err": -0.1009
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [],
+    "items": [],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.002,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 17.5209,
+    "asr_s": 0.712,
+    "rtf": 0.0406
+   },
+   {
+    "id": "poor_transcription",
+    "condition": "fast speech in heavy noise (poor transcription expected)",
+    "transcript": "Park, department, go ahead.\nPark, you've got to keep by-by-by feeling when they're having fun.\nWill you?",
+    "wer": {
+     "wer": 0.8182,
+     "edits": 18,
+     "reference_tokens": 22
+    },
+    "workflow_s": 0.048,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {},
+    "word_timing": [
+     {
+      "word": "department",
+      "start_err": 0.0071,
+      "end_err": -0.214
+     },
+     {
+      "word": "go",
+      "start_err": -0.084,
+      "end_err": -0.065
+     },
+     {
+      "word": "ahead",
+      "start_err": -0.135,
+      "end_err": -0.0671
+     },
+     {
+      "word": "Will",
+      "start_err": -0.114,
+      "end_err": -0.1369
+     }
+    ],
+    "transcript_flagged": [
+     "the recognizer was unsure of 56% of the words (probability below 0.5; limit 25%), so sensitive details may have been misheard and not detected"
+    ],
+    "findings": [],
+    "items": [
+     {
+      "text": "862-555-0119",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       3.8674,
+       5.3916
+      ],
+      "matched": null,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [
+     "audio: the recognizer was unsure of 56% of the words (probability below 0.5; limit 25%), so sensitive details may have been misheard and not detected; listen to the whole recording, add redactions for anything missed, then confirm the transcript review"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.001,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 6.5847,
+    "asr_s": 0.208,
+    "rtf": 0.0257
+   },
+   {
+    "id": "missing_policy_evidence",
+    "condition": "PII with no policy basis in the corpus (IP address)",
+    "transcript": "library help desk they kiosk shows IP address two zero three point zero point\none one three point four five on the error screen I will pass that to the\ntechnician",
+    "wer": {
+     "wer": 0.1429,
+     "edits": 4,
+     "reference_tokens": 28
+    },
+    "workflow_s": 1.072,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "targeted_retrieval",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-978-S01": "MISSING"
+    },
+    "word_timing": [
+     {
+      "word": "Library",
+      "start_err": -0.3,
+      "end_err": -0.1709
+     },
+     {
+      "word": "help",
+      "start_err": -0.2409,
+      "end_err": -0.1024
+     },
+     {
+      "word": "desk",
+      "start_err": -0.1724,
+      "end_err": -0.0576
+     },
+     {
+      "word": "kiosk",
+      "start_err": -0.125,
+      "end_err": 0.041
+     },
+     {
+      "word": "shows",
+      "start_err": -0.029,
+      "end_err": -0.1465
+     },
+     {
+      "word": "IP",
+      "start_err": -0.2165,
+      "end_err": -0.2272
+     },
+     {
+      "word": "address",
+      "start_err": -0.2972,
+      "end_err": -0.2356
+     },
+     {
+      "word": "on",
+      "start_err": -0.1765,
+      "end_err": -0.1002
+     },
+     {
+      "word": "the",
+      "start_err": -0.1702,
+      "end_err": -0.0676
+     },
+     {
+      "word": "error",
+      "start_err": -0.1376,
+      "end_err": -0.072
+     },
+     {
+      "word": "screen",
+      "start_err": -0.142,
+      "end_err": -0.17
+     },
+     {
+      "word": "I",
+      "start_err": -0.77,
+      "end_err": -0.0259
+     },
+     {
+      "word": "will",
+      "start_err": -0.0959,
+      "end_err": -0.1187
+     },
+     {
+      "word": "pass",
+      "start_err": -0.1887,
+      "end_err": -0.144
+     },
+     {
+      "word": "that",
+      "start_err": -0.214,
+      "end_err": -0.0645
+     },
+     {
+      "word": "to",
+      "start_err": -0.1345,
+      "end_err": -0.0473
+     },
+     {
+      "word": "the",
+      "start_err": -0.1172,
+      "end_err": -0.0556
+     },
+     {
+      "word": "technician",
+      "start_err": -0.1256,
+      "end_err": -0.2067
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-978-S01",
+      "category": "IP_ADDRESS",
+      "text": "two zero three point zero point\none one three point four five",
+      "detector": "spoken-digits-rule:ip-address",
+      "score": 0.6,
+      "interval": [
+       5.18,
+       9.02
+      ],
+      "quality": "UNCERTAIN",
+      "action": "HUMAN_REVIEW_REQUIRED",
+      "citations": []
+     }
+    ],
+    "items": [
+     {
+      "text": "203.0.113.45",
+      "category": "IP_ADDRESS",
+      "expected_action": "HUMAN_REVIEW_REQUIRED",
+      "truth": [
+       5.4856,
+       9.1265
+      ],
+      "matched": "TEST-978-S01",
+      "actual_action": "HUMAN_REVIEW_REQUIRED",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": -0.3056,
+       "end_err": -0.1065
+      },
+      "timestamp_coverage": 1.0,
+      "coverage": 0.0,
+      "outcome": "escalated to reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 0,
+    "citations_valid": 0,
+    "finalization_blockers": [],
+    "audio_blocked": false,
+    "render_s": 0.003,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 11.7258,
+    "asr_s": 0.409,
+    "rtf": 0.0266
+   },
+   {
+    "id": "inaccurate_timestamps",
+    "condition": "recognizer timestamps shifted 0.6 s late (simulated after transcription)",
+    "transcript": "Water utility how can I help there is a leak by a school my number is\n732-555-0186 a crew is on the way",
+    "wer": {
+     "wer": 0.0312,
+     "edits": 1,
+     "reference_tokens": 32
+    },
+    "workflow_s": 0.366,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-979-P01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Water",
+      "start_err": -0.3,
+      "end_err": -0.0633
+     },
+     {
+      "word": "utility",
+      "start_err": -0.1332,
+      "end_err": -0.1501
+     },
+     {
+      "word": "how",
+      "start_err": -0.4001,
+      "end_err": -0.0446
+     },
+     {
+      "word": "can",
+      "start_err": -0.1146,
+      "end_err": -0.1125
+     },
+     {
+      "word": "I",
+      "start_err": -0.1825,
+      "end_err": -0.0184
+     },
+     {
+      "word": "help",
+      "start_err": -0.0884,
+      "end_err": -0.0699
+     },
+     {
+      "word": "There",
+      "start_err": -0.6699,
+      "end_err": -0.0937
+     },
+     {
+      "word": "is",
+      "start_err": -0.1638,
+      "end_err": -0.1387
+     },
+     {
+      "word": "a",
+      "start_err": -0.2088,
+      "end_err": -0.0486
+     },
+     {
+      "word": "leak",
+      "start_err": -0.1186,
+      "end_err": -0.1023
+     },
+     {
+      "word": "by",
+      "start_err": -0.1722,
+      "end_err": -0.0448
+     },
+     {
+      "word": "school",
+      "start_err": -0.0821,
+      "end_err": -0.1095
+     },
+     {
+      "word": "My",
+      "start_err": -0.5595,
+      "end_err": -0.0445
+     },
+     {
+      "word": "number",
+      "start_err": -0.1145,
+      "end_err": -0.1615
+     },
+     {
+      "word": "is",
+      "start_err": -0.2315,
+      "end_err": -0.1465
+     },
+     {
+      "word": "A",
+      "start_err": -0.7036,
+      "end_err": 0.0036
+     },
+     {
+      "word": "crew",
+      "start_err": -0.0664,
+      "end_err": -0.0972
+     },
+     {
+      "word": "is",
+      "start_err": -0.1672,
+      "end_err": -0.0626
+     },
+     {
+      "word": "on",
+      "start_err": -0.1326,
+      "end_err": -0.0529
+     },
+     {
+      "word": "the",
+      "start_err": -0.1229,
+      "end_err": -0.0613
+     },
+     {
+      "word": "way",
+      "start_err": -0.1313,
+      "end_err": -0.0223
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-979-P01",
+      "category": "PHONE_NUMBER",
+      "text": "732-555-0186",
+      "detector": "presidio:PHONE_NUMBER",
+      "score": 0.75,
+      "interval": [
+       9.36,
+       12.6
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "732-555-0186",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       8.4365,
+       12.1036
+      ],
+      "matched": "TEST-979-P01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": 0.9235,
+       "end_err": 0.4964
+      },
+      "timestamp_coverage": 0.8845,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [
+     "audio: TEST-979-P01: timestamps are uncertain (recognizer probability 0.29 for '732' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.003,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 1,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 11.8952,
+    "asr_s": 0.5,
+    "rtf": 0.0321
+   },
+   {
+    "id": "stereo",
+    "condition": "stereo recording (dispatcher left, caller right)",
+    "transcript": "sanitation how can I help my trash was missed my number is five five one five\nfive five zero one two four we will send a truck tomorrow",
+    "wer": {
+     "wer": 0.0,
+     "edits": 0,
+     "reference_tokens": 28
+    },
+    "workflow_s": 0.376,
+    "transitions": [
+     "orchestrator_start",
+     "record_analysis",
+     "policy_research",
+     "evidence_merge",
+     "compliance_qa",
+     "evidence_decision",
+     "finalize_recommendations"
+    ],
+    "tot_ran": false,
+    "qa_decisions": {
+     "TEST-980-S01": "CLEAR"
+    },
+    "word_timing": [
+     {
+      "word": "Sanitation",
+      "start_err": -0.3,
+      "end_err": -0.3037
+     },
+     {
+      "word": "how",
+      "start_err": -0.5537,
+      "end_err": -0.0382
+     },
+     {
+      "word": "can",
+      "start_err": -0.1083,
+      "end_err": -0.1261
+     },
+     {
+      "word": "I",
+      "start_err": -0.1961,
+      "end_err": -0.012
+     },
+     {
+      "word": "help",
+      "start_err": -0.082,
+      "end_err": -0.0635
+     },
+     {
+      "word": "My",
+      "start_err": -0.6635,
+      "end_err": -0.0285
+     },
+     {
+      "word": "trash",
+      "start_err": -0.0985,
+      "end_err": -0.1479
+     },
+     {
+      "word": "was",
+      "start_err": -0.2179,
+      "end_err": -0.1744
+     },
+     {
+      "word": "missed",
+      "start_err": -0.2444,
+      "end_err": -0.0805
+     },
+     {
+      "word": "My",
+      "start_err": -0.5305,
+      "end_err": -0.0555
+     },
+     {
+      "word": "number",
+      "start_err": -0.1255,
+      "end_err": -0.1325
+     },
+     {
+      "word": "is",
+      "start_err": -0.2025,
+      "end_err": -0.1175
+     },
+     {
+      "word": "We",
+      "start_err": -0.5499,
+      "end_err": -0.0649
+     },
+     {
+      "word": "will",
+      "start_err": -0.1349,
+      "end_err": -0.0777
+     },
+     {
+      "word": "send",
+      "start_err": -0.1477,
+      "end_err": -0.11
+     },
+     {
+      "word": "a",
+      "start_err": -0.18,
+      "end_err": -0.0127
+     },
+     {
+      "word": "truck",
+      "start_err": -0.0827,
+      "end_err": -0.0914
+     },
+     {
+      "word": "tomorrow",
+      "start_err": -0.1614,
+      "end_err": -0.2104
+     }
+    ],
+    "transcript_flagged": [],
+    "findings": [
+     {
+      "finding_id": "TEST-980-S01",
+      "category": "PHONE_NUMBER",
+      "text": "five five one five\nfive five zero one two four",
+      "detector": "spoken-digits-rule:10-digits",
+      "score": 0.6,
+      "interval": [
+       7.2,
+       11.08
+      ],
+      "quality": "UNCERTAIN",
+      "action": "REDACT",
+      "citations": [
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "OPRA Exemptions (GRC list), N.J.S.A. 47:1A-1.1, exemption 20: Personal identifying information. Specifically",
+       "The Open Public Records Act: Handbook for Records Custodians, Eighth Edition, SECTION 1 \u2013 OPRA DEFINED: What is a \u201cgovernment record\u201d under OPRA?",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined",
+       "Open Public Records Act, N.J.S.A. 47:1A-1 et seq. (GRC Readable Version), N.J.S.A. 47:1A-5(a) Times during which records may be inspected, examined"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "text": "551-555-0124",
+      "category": "PHONE_NUMBER",
+      "expected_action": "REDACT",
+      "truth": [
+       7.3875,
+       11.0299
+      ],
+      "matched": "TEST-980-S01",
+      "actual_action": "REDACT",
+      "escalation_correct": true,
+      "quality": "UNCERTAIN",
+      "span_error": {
+       "start_err": -0.1875,
+       "end_err": 0.0501
+      },
+      "timestamp_coverage": 1.0,
+      "expected_citation_cited": true,
+      "coverage": 0.0,
+      "outcome": "finalization blocked for reviewer"
+     }
+    ],
+    "false_positives": [],
+    "citations_checked": 5,
+    "citations_valid": 5,
+    "finalization_blockers": [
+     "audio: TEST-980-S01: timestamps are uncertain (recognizer probability 0.26 for 'five' is below 0.5); confirm or set the audio interval"
+    ],
+    "audio_blocked": true,
+    "render_s": 0.004,
+    "render_valid": true,
+    "muted_intervals": [],
+    "verification": {
+     "channels": 2,
+     "all_channels_muted": true,
+     "outside_unchanged": true,
+     "same_length": true
+    },
+    "muted_s": 0.0,
+    "excess_muted_s": 0.0,
+    "non_sensitive_s": 11.348,
+    "asr_s": 0.207,
+    "rtf": 0.0138
+   }
+  ]
+ }
+}

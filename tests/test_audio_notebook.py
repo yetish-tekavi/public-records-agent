@@ -27,7 +27,7 @@ def test_notebook_uses_the_pipeline_instead_of_duplicating_it():
     source = "\n".join("".join(c["source"]) for c in cells() if c["cell_type"] == "code")
     assert "from app.audio.pipeline import process_recording" in source
     assert "WhisperModel(" not in source and "def transcribe" not in source
-    assert "feature/audio-redaction-colab" in source and "requirements-audio.txt" in source
+    assert 'BRANCH = "main"' in source and "nvidia-cublas-cu12==" in source and "requirements-audio.txt" in source
 
 
 def test_no_credentials_drive_mounts_or_tokens():
